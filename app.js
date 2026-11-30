@@ -106,11 +106,13 @@ function cardHtml(card) {
   const watched = state.watch.includes(card.symbol)
   const dateLabel = date.format(new Date(card.date + 'T12:00:00Z'))
   const source = card.url ? '<a data-track-source target="_blank" rel="noopener noreferrer" href="' + escape(card.url) + '">' + escape(card.source) + ' ↗</a>' : escape(card.source)
+  const title = card.kind === 'server' ? `<a class="card-title-link" data-stock="${escape(card.symbol)}" data-stock-card="${escape(card.id)}"
+    href="#hisse/${escape(card.symbol)}/${escape(card.id)}">${escape(card.title)}</a>` : escape(card.title)
   return `<article class="card" data-card-id="${escape(card.id ?? '')}">
     <div class="meta"><span class="pill ${card.kind}">${label}</span>
     ${stock ? `<a class="symbol-link" data-stock="${stock.symbol}" href="#hisse/${stock.symbol}">${escape(stock.market + ' · ' + stock.symbol)}</a>` : '<strong>Kurgu hisse</strong>'}<time datetime="${escape(card.date)}">${dateLabel}</time>
     ${stock ? `<button type="button" class="secondary star" data-watch="${stock.symbol}" aria-pressed="${watched}">${watched ? '✓ Takipte' : '+ Takip et'}</button>` : ''}</div>
-    <h2>${escape(card.title)}</h2><p>${escape(card.summary)}</p>
+    <h2>${title}</h2><p>${escape(card.summary)}</p>
     <p class="source">Kaynak · ${source}</p>
     ${card.context ? `<details><summary>Bağlam</summary><p>${escape(card.context)}</p></details>` : ''}
   </article>`

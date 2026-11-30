@@ -1,5 +1,5 @@
 Batrenda · WMT araştırma dosyası
-Oluşturulma: 2026-11-30T23:08:04+00:00
+Oluşturulma: 2026-11-30T23:22:20+00:00
 
 Son kaynaklı çeyrek
 2026-10-31 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 7.135.000.000 USD · https://www.sec.gov/Archives/edgar/data/10
 Net kâr: 4.487.000.000 USD · https://www.sec.gov/Archives/edgar/data/104169/000010416926000102/0000104169-26-000102-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-11-19 · Walmart finansal sonuçları için 8-K bildirimi verdi
+Walmart, 19 Kasım 2026 tarihli 8-K formunda faaliyet sonuçları ve finansal durum başlığı altında sonuçların duyurulduğunu bildirdi. Belge, ilgili açıklamayı ek olarak listeliyor.
+Kaynak: https://www.sec.gov/Archives/edgar/data/104169/000010416926000168/wmt-20261119.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

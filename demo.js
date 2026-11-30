@@ -8,6 +8,7 @@
   })
   let fallback = fresh()
   let financials
+  let feed
   function read() {
     try {
       const profile = JSON.parse(localStorage.getItem(key))
@@ -78,7 +79,16 @@
   }
   window.batrendaDemoApi = async (path,body) => {
     if (path === 'session') return {role:'reader',invite_mode:false}
-    if (path === 'feed') return {items:[],sources:[]}
+    if (path === 'feed') {
+      feed ||= fetch('./company-feed.json').then(response => {
+        if (!response.ok) throw new Error('Şirket açıklamaları yüklenemedi.')
+        return response.json()
+      }).catch(() => {
+        feed = null
+        return {items:[],sources:[]}
+      })
+      return feed
+    }
     if (path === 'ratings') return {items:[]}
     if (path === 'notices' || path === 'notices/read') return {items:[],unread:0}
     if (path.startsWith('financials?')) {

@@ -83,6 +83,8 @@ input[type=checkbox]{width:auto;min-height:auto}
 .discovery-links .secondary{gap:7px}
 #discovery-lead-source{color:#f3f7eb;font-size:.88rem}
 .discovery-links a:focus-visible{outline-color:#b0d5b5}
+.card-title-link{color:inherit;text-decoration:none}
+.card-title-link:hover{text-decoration:underline}
 .discovery-directory{margin-bottom:32px}
 .discovery-directory-heading{margin-bottom:10px}
 .discovery-directory-heading h2{margin:0}

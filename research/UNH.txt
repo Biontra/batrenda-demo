@@ -1,5 +1,5 @@
 Batrenda · UNH araştırma dosyası
-Oluşturulma: 2026-11-30T23:08:04+00:00
+Oluşturulma: 2026-11-30T23:22:20+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 9.119.000.000 USD · https://www.sec.gov/Archives/edgar/data/73
 Net kâr: 6.292.000.000 USD · https://www.sec.gov/Archives/edgar/data/731766/000073176626000127/0000731766-26-000127-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-11-03 · UnitedHealth üç aylık SEC raporunu sundu
+UnitedHealth Group, 30 Eylül 2026’da biten dönemin 10-Q raporunu 3 Kasım’da SEC’ye sundu. Dosyada üç aylık finansal tablolar ve XBRL ekleri yer alıyor.
+Kaynak: https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/unh-20260930.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

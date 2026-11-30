@@ -1,5 +1,5 @@
 Batrenda · NVDA araştırma dosyası
-Oluşturulma: 2026-11-30T23:08:04+00:00
+Oluşturulma: 2026-11-30T23:22:20+00:00
 
 Son kaynaklı çeyrek
 2026-07-26 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 21.869.000.000 USD · https://www.sec.gov/Archives/edgar/data/1
 Net kâr: 19.309.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/0001045810-25-000230-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-11-23 · NVDA · Yönetim ve kurumsal yönetişim
+NVIDIA, yönetim kurulunun oy birliğiyle Jensen Huang'ı yeniden şirket başkanı, CEO ve yönetim kurulu üyesi yaptığını duyurdu.
+Kaynak: https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

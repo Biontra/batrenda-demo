@@ -1,0 +1,68 @@
+{
+  "items": [
+    {
+      "id": 1,
+      "symbol": "NVDA",
+      "date": "2026-11-23",
+      "source": "NVIDIA Newsroom · RSS",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-board-reinstates-jensen-huang-as-president-ceo-and-board-director",
+      "title": "NVDA · Yönetim ve kurumsal yönetişim",
+      "summary": "NVIDIA, yönetim kurulunun oy birliğiyle Jensen Huang'ı yeniden şirket başkanı, CEO ve yönetim kurulu üyesi yaptığını duyurdu."
+    },
+    {
+      "id": 16,
+      "symbol": "WMT",
+      "date": "2026-11-19",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000168/wmt-20261119.htm",
+      "title": "Walmart finansal sonuçları için 8-K bildirimi verdi",
+      "summary": "Walmart, 19 Kasım 2026 tarihli 8-K formunda faaliyet sonuçları ve finansal durum başlığı altında sonuçların duyurulduğunu bildirdi. Belge, ilgili açıklamayı ek olarak listeliyor."
+    },
+    {
+      "id": 24,
+      "symbol": "BIMAS",
+      "date": "2026-11-09",
+      "source": "KAP",
+      "url": "https://www.kap.org.tr/tr/Bildirim/1695704",
+      "title": "BİM üçüncü çeyrek finansal tablolarını bildirdi",
+      "summary": "BİM, 30 Eylül 2026’da biten dönemin konsolide finansal tablolarını KAP’ta yayımladı. Bildirimde üç aylık ve dokuz aylık sonuçlar ayrı sunuldu."
+    },
+    {
+      "id": 7,
+      "symbol": "THYAO",
+      "date": "2026-11-09",
+      "source": "THY Yatırımcı İlişkileri",
+      "url": "https://investor.turkishairlines.com/tr/aciklamalar/borsa-aciklamalari/09112026-ekim-2026-trafik-sonuclari",
+      "title": "THYAO · Operasyonel gelişme",
+      "summary": "Türk Hava Yolları, Ekim 2026 konsolide trafik sonuçlarına ilişkin belgeyi yatırımcı ilişkileri sayfasında yayımladı."
+    },
+    {
+      "id": 23,
+      "symbol": "THYAO",
+      "date": "2026-11-04",
+      "source": "KAP",
+      "url": "https://www.kap.org.tr/tr/Bildirim/1691983",
+      "title": "Türk Hava Yolları konsolide finansal raporunu yayımladı",
+      "summary": "Türk Hava Yolları, 30 Eylül 2026’da biten döneme ait konsolide finansal tabloları KAP’a bildirdi. Üç aylık karşılaştırma gelir tablosunda ayrı sütunlarda yer alıyor."
+    },
+    {
+      "id": 20,
+      "symbol": "UNH",
+      "date": "2026-11-03",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/unh-20260930.htm",
+      "title": "UnitedHealth üç aylık SEC raporunu sundu",
+      "summary": "UnitedHealth Group, 30 Eylül 2026’da biten dönemin 10-Q raporunu 3 Kasım’da SEC’ye sundu. Dosyada üç aylık finansal tablolar ve XBRL ekleri yer alıyor."
+    },
+    {
+      "id": 25,
+      "symbol": "AKBNK",
+      "date": "2026-10-27",
+      "source": "KAP",
+      "url": "https://www.kap.org.tr/tr/Bildirim/1688328",
+      "title": "Akbank konsolide raporun sorumluluk beyanını yayımladı",
+      "summary": "Akbank, 30 Eylül 2026 tarihli konsolide finansal tablolar ve sınırlı denetim raporuna ilişkin yönetim beyanını KAP’a bildirdi."
+    }
+  ],
+  "sources": []
+}
