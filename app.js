@@ -499,6 +499,15 @@ function quarterSummary(item,currency) {
 }
 function showFinancial(data) {
   byId('financial-snapshot').hidden = !data?.items?.length
+  const focus = data?.items?.find(item => item.key === data.focus && Number.isFinite(item.change_percent))
+  byId('quarter-focus').hidden = !focus
+  if (focus) {
+    const end = date.format(new Date(data.period_end + 'T12:00:00Z'))
+    byId('quarter-focus-title').textContent = focus.label + ' · ' + quarterChange(focus).label
+    byId('quarter-focus-detail').textContent = end + ' ile biten çeyrek · ' +
+      unit.format(focus.current.value) + ' ' + data.currency
+    byId('quarter-focus-source').href = focus.current.url
+  }
   showFinancialTrend(data)
   if (!data?.items?.length) return
   const end = date.format(new Date(data.period_end + 'T12:00:00Z'))

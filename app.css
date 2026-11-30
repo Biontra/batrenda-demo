@@ -49,6 +49,8 @@ input[type=checkbox]{width:auto;min-height:auto}
 .quarter-change.down{color:#823b2c}
 .quarter-change.flat{color:var(--muted)}
 .quarter-sources{display:flex;gap:3px 12px;flex-wrap:wrap}
+.quarter-focus{background:var(--mint);border-left:4px solid var(--green)}
+.quarter-focus h3{font-size:1.16rem}
 #financial-note{margin:12px 0 0}
 #financial-note:empty{display:none}
 
