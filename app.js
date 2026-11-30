@@ -48,6 +48,8 @@ let pendingStockCard = null
 let financialRequest = 0
 let compareRequest = 0
 let comparison = null
+let scanReports = null
+let scanLoading = false
 let trendPoints = []
 let session = null
 let sessionCheck = null
@@ -409,6 +411,59 @@ document.querySelectorAll('[data-stock-section]').forEach(button => button.addEv
 }))
 const compactMoney = new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:2})
 const pct = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1,signDisplay:'exceptZero'})
+function renderScreener() {
+  const market = byId('scan-market').value
+  const key = byId('scan-metric').value
+  const ascending = byId('scan-order').value === 'asc'
+  byId('scan-sort-heading').setAttribute('aria-sort',ascending ? 'ascending' : 'descending')
+  if (!scanReports) {
+    byId('scan-status').textContent = 'Çeyrek raporları yükleniyor…'
+    return
+  }
+  const rows = scanReports.filter(row => !market || row.stock.market === market).map(row => {
+    const metric = row.document?.items?.find(item => item.key === key)
+    return {...row,metric,change:Number.isFinite(metric?.change_percent) ? metric.change_percent : null}
+  })
+  rows.sort((a,b) => {
+    if (a.change === null || b.change === null) return Number(a.change === null)-Number(b.change === null)
+    return (a.change-b.change)*(ascending ? 1 : -1)
+  })
+  const comparable = rows.filter(row => row.change !== null)
+  const failed = rows.filter(row => row.failed).length
+  const dates = new Set(comparable.map(row => row.document.period_end))
+  byId('scan-status').textContent = [
+    comparable.length + ' şirketin yıllık değişimi gösteriliyor.',
+    dates.size > 1 ? 'Şirketlerin çeyrek bitiş tarihleri farklı.' : '',
+    failed ? failed + ' şirketin raporu yüklenemedi.' : ''
+  ].filter(Boolean).join(' ')
+  byId('scan-retry').hidden = !failed || scanLoading
+  byId('scan-sheet').hidden = false
+  byId('scan-rows').innerHTML = rows.map(({stock,document,metric,change,failed}) => {
+    const label = failed ? 'Yüklenemedi' : !metric ? 'Veri yok' : 'Yıllık oran yok'
+    const shown = change === null ? '<span class="small">' + label + '</span>' :
+      `<strong class="scan-change ${change > 0 ? 'up' : change < 0 ? 'down' : ''}">${escape(pct.format(change))}%</strong>`
+    return `<tr><th scope="row"><a href="#hisse/${stock.symbol}" data-stock="${stock.symbol}">${escape(stock.symbol)}</a>
+      <span class="small">${escape(stock.name)} · ${escape(stock.market)}</span></th>
+      <td>${shown}</td><td>${metric ? `<time class="small" datetime="${escape(document.period_end)}">${escape(
+        date.format(new Date(document.period_end+'T12:00:00Z')))}</time>
+      <a class="small" href="${escape(metric.current.url)}" data-track-source target="_blank" rel="noopener noreferrer">Rapor ↗</a>` : '—'}</td></tr>`
+  }).join('')
+}
+async function loadScreener() {
+  if (scanLoading) return
+  scanLoading = true
+  renderScreener()
+  const reports = await Promise.allSettled(stockList.map(stock => api('financials?symbol=' + stock.symbol)))
+  scanReports = reports.map((result,index) => ({
+    stock:stockList[index],
+    document:result.status === 'fulfilled' ? result.value.document : null,
+    failed:result.status === 'rejected'
+  }))
+  scanLoading = false
+  renderScreener()
+}
+for (const id of ['scan-market','scan-metric','scan-order']) byId(id).addEventListener('change',renderScreener)
+byId('scan-retry').addEventListener('click',loadScreener)
 function quarterChange(item) {
   const prior = item.previous?.value
   const current = item.current.value
@@ -734,7 +789,7 @@ function selectView(route) {
   const view = target === 'editor' && session?.role !== 'editor' ? 'arastirma' : target
   const explicitPair = view === 'karsilastir' && Object.hasOwn(stocks,symbol) && Object.hasOwn(stocks,card)
   route = view === 'hisse' || explicitPair || (view === 'analiz' && symbol === 'ornek') ? route : view
-  if (!['arastirma','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) || (view === 'hisse' && !Object.hasOwn(stocks,symbol))) return
+  if (!['arastirma','tarama','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) || (view === 'hisse' && !Object.hasOwn(stocks,symbol))) return
   const nextStock = view === 'hisse' ? symbol : null
   if (currentStock !== nextStock || card) clearStockFilters()
   currentStock = nextStock
@@ -752,6 +807,7 @@ function selectView(route) {
     renderResearch()
   }
   if (view === 'takip') refreshNotices()
+  if (view === 'tarama') loadScreener()
   if (view === 'karsilastir') {
     if (explicitPair) {
       byId('compare-first').value = symbol

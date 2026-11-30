@@ -84,6 +84,7 @@ input[type=checkbox]{width:auto;min-height:auto}
 .discovery-directory{margin-bottom:32px}
 .discovery-directory-heading{margin-bottom:10px}
 .discovery-directory-heading h2{margin:0}
+.directory-links{display:flex;flex-wrap:wrap;gap:8px 16px}
 .discovery-companies {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -146,6 +147,17 @@ input[type=checkbox]{width:auto;min-height:auto}
 .compare-sheet p{margin:12px clamp(8px,2.4vw,24px)}
 .compare-sharing{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 12px}
 .compare-sharing label{flex-basis:100%;max-width:680px}
+.scan-controls label{flex:1 1 135px;min-width:135px}
+#scan-retry{margin-bottom:12px}
+.scan-sheet{padding:0;overflow:hidden}
+.scan-sheet table{width:100%;border-collapse:collapse;text-align:left}
+.scan-sheet th,.scan-sheet td{padding:12px clamp(8px,2.3vw,24px);border-bottom:1px solid var(--line);vertical-align:middle}
+.scan-sheet thead th{background:var(--mint);font-size:.85rem}
+.scan-sheet tbody tr:last-child>*{border-bottom:0}
+.scan-sheet tbody th span,.scan-sheet time,.scan-sheet time+a{display:block}
+.scan-sheet tbody th span{font-weight:400}
+.scan-change{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scan-change.up{color:#205738}.scan-change.down{color:#823b2c}
 @media(max-width:540px){
   .compare-sheet th,.compare-sheet td{font-size:.82rem}
   .compare-sheet .small{font-size:.74rem}

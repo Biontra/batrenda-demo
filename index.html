@@ -17,6 +17,7 @@
 <a class="brand" href="#arastirma" data-view="arastirma">Batrenda<strong>.</strong></a>
 <nav class="nav" aria-label="Ana menü" hidden>
 <button data-view="arastirma" aria-current="page">Araştırma</button>
+<button data-view="tarama">Şirket tarama</button>
 <button data-view="analiz">Analist masası</button>
 <button data-view="karsilastir">Karşılaştır</button>
 <button data-view="takip" aria-label="Takip">Takip <span id="notice-badge" class="pill" hidden aria-hidden="true"></span></button>
@@ -54,7 +55,10 @@
 </div>
 <section class="discovery-directory" aria-labelledby="discovery-directory-title">
 <div class="row discovery-directory-heading"><h2 id="discovery-directory-title">Şirketler</h2>
-<a class="small" href="#karsilastir/TUPRS/THYAO" data-view="karsilastir/TUPRS/THYAO">Tüpraş ve THY’yi karşılaştır →</a></div>
+<div class="directory-links">
+<a class="small" href="#tarama" data-view="tarama">Şirketleri tara →</a>
+<a class="small" href="#karsilastir/TUPRS/THYAO" data-view="karsilastir/TUPRS/THYAO">Tüpraş ve THY’yi karşılaştır →</a>
+</div></div>
 <ul class="discovery-companies" id="discovery-companies"></ul>
 <p id="discovery-empty" class="small" hidden>Bu aramaya uyan şirket yok.</p>
 </section>
@@ -73,6 +77,21 @@
 <section class="panel"><h2>Sanal portföy</h2><p id="cash-summary" class="metric"></p><button class="secondary" data-view="portfoy">Portföyü aç</button></section>
 <details class="panel discovery-sources" hidden><summary>Kaynakların güncelliği</summary><p id="source-freshness" class="small">Kaynak bilgileri yükleniyor…</p></details>
 </aside></div>
+</section>
+<section id="tarama" class="view" hidden>
+<div class="hero"><h1>Şirket tarama</h1><p class="copy">Son çeyreğin hasılat ve kâr değişimini geçen yılın aynı çeyreğine göre incele.</p></div>
+<div class="controls scan-controls">
+<label>Piyasa<select id="scan-market"><option value="">Tümü</option><option>BIST</option><option>ABD</option></select></label>
+<label>Gösterge<select id="scan-metric"><option value="revenue">Hasılat</option><option value="operating">Faaliyet kârı</option><option value="net">Net kâr</option></select></label>
+<label>Sıralama<select id="scan-order"><option value="desc">Artıştan düşüşe</option><option value="asc">Düşüşten artışa</option></select></label>
+</div>
+<p id="scan-status" class="small" role="status"></p>
+<button type="button" class="secondary" id="scan-retry" hidden>Tekrar dene</button>
+<div class="panel scan-sheet" id="scan-sheet" hidden>
+<table aria-label="Şirketlerin çeyreklik yıllık değişimi">
+<thead><tr><th scope="col">Şirket</th><th scope="col" id="scan-sort-heading" aria-sort="descending">Yıllık değişim</th><th scope="col">Çeyrek sonu ve rapor</th></tr></thead>
+<tbody id="scan-rows"></tbody></table>
+</div>
 </section>
 <section id="analiz" class="view" hidden>
 <div class="hero"><p class="kicker">Kurum araştırmaları</p><h1>Analist masası</h1><p class="copy">Kurumların son görüşlerini, hedef değişikliklerini ve dayanaklarını bir arada incele.</p></div>
