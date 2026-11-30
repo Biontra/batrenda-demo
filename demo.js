@@ -1,8 +1,8 @@
 // The public prototype keeps each visitor's simulated portfolio in their browser.
 (() => {
   const key = 'batrenda-public-demo-v1'
-  const symbols = new Set(['NVDA','MSFT','WMT','UNH','TUPRS','THYAO','AKBNK','BIMAS'])
-  const bist = new Set(['TUPRS','THYAO','AKBNK','BIMAS'])
+  const symbols = new Set(window.batrendaCompanies.map(company => company.symbol))
+  const bist = new Set(window.batrendaCompanies.filter(company => company.currency === 'TL').map(company => company.symbol))
   const fresh = () => ({
     watch:['NVDA','TUPRS'],trades:[],cash:8000,realized:0,holdings:{},revision:0
   })

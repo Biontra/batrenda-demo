@@ -1,0 +1,37 @@
+Batrenda · XOM araştırma dosyası
+Oluşturulma: 2026-11-30T23:26:04+00:00
+
+Son kaynaklı çeyrek
+2026-03-31 · SEC XBRL · USD
+Hasılat: 85.138.000.000 USD
+Geçen yılın karşılaştırılan çeyreğine göre: %+2.42
+Kaynak: https://www.sec.gov/Archives/edgar/data/34088/000003408826000067/0000034088-26-000067-index.htm
+Net kâr: 4.183.000.000 USD
+Geçen yılın karşılaştırılan çeyreğine göre: %-45.77
+Kaynak: https://www.sec.gov/Archives/edgar/data/34088/000003408826000067/0000034088-26-000067-index.htm
+
+Kaynaklı çeyrek geçmişi
+2026-03-31
+Hasılat: 85.138.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408826000067/0000034088-26-000067-index.htm
+Net kâr: 4.183.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408826000067/0000034088-26-000067-index.htm
+2025-09-30
+Hasılat: 85.294.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000061/0000034088-25-000061-index.htm
+Net kâr: 7.548.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000061/0000034088-25-000061-index.htm
+2025-06-30
+Hasılat: 81.506.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000042/0000034088-25-000042-index.htm
+Net kâr: 7.082.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000042/0000034088-25-000042-index.htm
+2025-03-31
+Hasılat: 83.130.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408826000067/0000034088-26-000067-index.htm
+Net kâr: 7.713.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408826000067/0000034088-26-000067-index.htm
+2024-09-30
+Hasılat: 90.016.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000061/0000034088-25-000061-index.htm
+Net kâr: 8.610.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000061/0000034088-25-000061-index.htm
+2024-06-30
+Hasılat: 93.060.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000042/0000034088-25-000042-index.htm
+Net kâr: 9.240.000.000 USD · https://www.sec.gov/Archives/edgar/data/34088/000003408825000042/0000034088-25-000042-index.htm
+
+Şirket açıklamaları
+Yayımlanmış şirket açıklaması yok.
+
+Dosya paylaşım izni bulunan analist görüşleri
+Bu dosyaya eklenebilen kurum görüşü yok.

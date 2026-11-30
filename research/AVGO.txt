@@ -1,0 +1,37 @@
+Batrenda · AVGO araştırma dosyası
+Oluşturulma: 2026-11-30T23:26:04+00:00
+
+Son kaynaklı çeyrek
+2026-08-02 · SEC XBRL · USD
+Hasılat: 29.591.000.000 USD
+Geçen yılın karşılaştırılan çeyreğine göre: %+85.50
+Kaynak: https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm
+Faaliyet kârı: 15.955.000.000 USD
+Geçen yılın karşılaştırılan çeyreğine göre: %+171.02
+Kaynak: https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm
+
+Kaynaklı çeyrek geçmişi
+2026-08-02
+Hasılat: 29.591.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm
+Faaliyet kârı: 15.955.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm
+2026-05-03
+Hasılat: 22.187.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000054/0001730168-26-000054-index.htm
+Faaliyet kârı: 10.788.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000054/0001730168-26-000054-index.htm
+2026-02-01
+Hasılat: 19.311.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/0001730168-26-000016-index.htm
+Faaliyet kârı: 8.563.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/0001730168-26-000016-index.htm
+2025-08-03
+Hasılat: 15.952.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm
+Faaliyet kârı: 5.887.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm
+2025-05-04
+Hasılat: 15.004.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000054/0001730168-26-000054-index.htm
+Faaliyet kârı: 5.829.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000054/0001730168-26-000054-index.htm
+2025-02-02
+Hasılat: 14.916.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/0001730168-26-000016-index.htm
+Faaliyet kârı: 6.260.000.000 USD · https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/0001730168-26-000016-index.htm
+
+Şirket açıklamaları
+Yayımlanmış şirket açıklaması yok.
+
+Dosya paylaşım izni bulunan analist görüşleri
+Bu dosyaya eklenebilen kurum görüşü yok.

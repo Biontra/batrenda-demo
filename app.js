@@ -1,11 +1,6 @@
 'use strict'
 const byId = id => document.getElementById(id)
-const stockList = [
-  {symbol:'NVDA',name:'NVIDIA',market:'ABD'}, {symbol:'MSFT',name:'Microsoft',market:'ABD'},
-  {symbol:'WMT',name:'Walmart',market:'ABD'}, {symbol:'UNH',name:'UnitedHealth',market:'ABD'},
-  {symbol:'TUPRS',name:'Tüpraş',market:'BIST'}, {symbol:'THYAO',name:'Türk Hava Yolları',market:'BIST'},
-  {symbol:'AKBNK',name:'Akbank',market:'BIST'}, {symbol:'BIMAS',name:'BİM',market:'BIST'}
-]
+const stockList = window.batrendaCompanies
 const stocks = Object.fromEntries(stockList.map(stock => [stock.symbol,stock]))
 const sourceCards = [
   {id:'nvda-fy27q3',kind:'filing',symbol:'NVDA',date:'2026-11-17',source:'NVIDIA Newsroom',
@@ -51,6 +46,7 @@ let comparison = null
 let marketReports = null
 let marketLoading = false
 let bulletinFilter = ''
+let directoryExpanded = false
 let trendPoints = []
 let session = null
 let sessionCheck = null
@@ -157,7 +153,12 @@ function renderFeed() {
 }
 function renderDiscovery(cards,query) {
   const companies = stockList.filter(stock => normalize(stock.symbol + ' ' + stock.name).includes(query))
-  byId('discovery-companies').innerHTML = companies.map(stock =>
+  const toggle = byId('directory-more')
+  toggle.hidden = Boolean(query) || companies.length <= 8
+  toggle.textContent = directoryExpanded ? 'Daha az şirket göster' : 'Tüm ' + companies.length + ' şirketi göster'
+  toggle.setAttribute('aria-expanded',String(directoryExpanded))
+  const listed = query || directoryExpanded ? companies : companies.slice(0,8)
+  byId('discovery-companies').innerHTML = listed.map(stock =>
     `<li><a href="#hisse/${stock.symbol}" data-stock="${stock.symbol}">
       <span class="discovery-ticker">${escape(stock.symbol)}</span><span class="discovery-market">${escape(stock.market)}</span>
       <span class="discovery-name">${escape(stock.name)}</span></a></li>`).join('')
@@ -174,6 +175,10 @@ function renderDiscovery(cards,query) {
   stockLink.dataset.stock = lead.symbol
   stockLink.dataset.stockCard = cardId
 }
+byId('directory-more').addEventListener('click',() => {
+  directoryExpanded = !directoryExpanded
+  renderFeed()
+})
 function demoResearchEvents() {
   const earlier = days => new Date(Date.now()-days*86400000).toISOString().slice(0,10)
   const samples = [

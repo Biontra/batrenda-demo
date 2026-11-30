@@ -89,6 +89,7 @@ input[type=checkbox]{width:auto;min-height:auto}
 .discovery-directory-heading{margin-bottom:10px}
 .discovery-directory-heading h2{margin:0}
 .directory-links{display:flex;flex-wrap:wrap;gap:8px 16px}
+.directory-more{margin-top:10px}
 .discovery-companies {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
