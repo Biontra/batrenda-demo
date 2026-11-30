@@ -48,8 +48,9 @@ let pendingStockCard = null
 let financialRequest = 0
 let compareRequest = 0
 let comparison = null
-let scanReports = null
-let scanLoading = false
+let marketReports = null
+let marketLoading = false
+let bulletinFilter = ''
 let trendPoints = []
 let session = null
 let sessionCheck = null
@@ -349,6 +350,7 @@ function renderEditor() {
 }
 function render() {
   renderFeed()
+  if (!byId('bulten').hidden) renderBulletin()
   renderWatch()
   renderPortfolio()
   renderResearch()
@@ -416,11 +418,11 @@ function renderScreener() {
   const key = byId('scan-metric').value
   const ascending = byId('scan-order').value === 'asc'
   byId('scan-sort-heading').setAttribute('aria-sort',ascending ? 'ascending' : 'descending')
-  if (!scanReports) {
+  if (!marketReports) {
     byId('scan-status').textContent = 'Çeyrek raporları yükleniyor…'
     return
   }
-  const rows = scanReports.filter(row => !market || row.stock.market === market).map(row => {
+  const rows = marketReports.filter(row => !market || row.stock.market === market).map(row => {
     const metric = row.document?.items?.find(item => item.key === key)
     return {...row,metric,change:Number.isFinite(metric?.change_percent) ? metric.change_percent : null}
   })
@@ -436,7 +438,7 @@ function renderScreener() {
     dates.size > 1 ? 'Şirketlerin çeyrek bitiş tarihleri farklı.' : '',
     failed ? failed + ' şirketin raporu yüklenemedi.' : ''
   ].filter(Boolean).join(' ')
-  byId('scan-retry').hidden = !failed || scanLoading
+  byId('scan-retry').hidden = !failed || marketLoading
   byId('scan-sheet').hidden = false
   byId('scan-rows').innerHTML = rows.map(({stock,document,metric,change,failed}) => {
     const label = failed ? 'Yüklenemedi' : !metric ? 'Veri yok' : 'Yıllık oran yok'
@@ -449,21 +451,71 @@ function renderScreener() {
       <a class="small" href="${escape(metric.current.url)}" data-track-source target="_blank" rel="noopener noreferrer">Rapor ↗</a>` : '—'}</td></tr>`
   }).join('')
 }
-async function loadScreener() {
-  if (scanLoading) return
-  scanLoading = true
+async function loadMarketReports() {
+  if (marketLoading) return
+  marketLoading = true
   renderScreener()
+  renderBulletin()
   const reports = await Promise.allSettled(stockList.map(stock => api('financials?symbol=' + stock.symbol)))
-  scanReports = reports.map((result,index) => ({
+  marketReports = reports.map((result,index) => ({
     stock:stockList[index],
     document:result.status === 'fulfilled' ? result.value.document : null,
     failed:result.status === 'rejected'
   }))
-  scanLoading = false
+  marketLoading = false
   renderScreener()
+  renderBulletin()
 }
 for (const id of ['scan-market','scan-metric','scan-order']) byId(id).addEventListener('change',renderScreener)
-byId('scan-retry').addEventListener('click',loadScreener)
+byId('scan-retry').addEventListener('click',loadMarketReports)
+byId('bulletin-retry').addEventListener('click',loadMarketReports)
+function focusMetric(document) {
+  return document?.items?.find(item => item.key === document.focus && Number.isFinite(item.change_percent))
+}
+function renderBulletin() {
+  if (!marketReports) {
+    byId('bulletin-status').textContent = 'Bulgular yükleniyor…'
+    return
+  }
+  const visible = marketReports.filter(({stock}) => !bulletinFilter ||
+    (bulletinFilter === 'watch' ? state.watch.includes(stock.symbol) : stock.market === bulletinFilter))
+  const failed = visible.some(row => row.failed)
+  const entries = visible.map(row => ({...row,metric:focusMetric(row.document)})).filter(row => row.metric)
+    .sort((a,b) => b.document.period_end.localeCompare(a.document.period_end))
+  const empty = bulletinFilter === 'watch' ?
+    'Takip ettiğin şirketler için henüz bulgu yok.' : 'Bu seçimde henüz bulgu yok.'
+  byId('bulletin-status').textContent = [entries.length ? entries.length + ' kaynaklı bulgu' : empty,
+    failed ? 'Bazı raporlar yüklenemedi.' : ''].filter(Boolean).join(' ')
+  byId('bulletin-retry').hidden = !failed || marketLoading
+  byId('bulletin-list').innerHTML = entries.map(({stock,document,metric}) => {
+    const change = quarterChange(metric)
+    const end = date.format(new Date(document.period_end + 'T12:00:00Z'))
+    const revenue = document.items.find(item => item.key === 'revenue')
+    const context = metric.key !== 'revenue' && Number.isFinite(revenue?.change_percent) ?
+      `<p class="small">Aynı çeyrekte hasılat · ${escape(quarterChange(revenue).label)}
+      ${revenue.current.url !== metric.current.url ?
+        `<a href="${escape(revenue.current.url)}" data-track-source target="_blank" rel="noopener noreferrer">Hasılat kaynağı ↗</a>` : ''}</p>` : ''
+    return `<article class="panel bulletin-card">
+      <p class="kicker">${escape(stock.symbol)} · ${escape(stock.market)}</p>
+      <h2>${escape(stock.name)}</h2>
+      <p class="small"><time datetime="${escape(document.period_end)}">${escape(end)}</time> ile biten çeyrek</p>
+      <div class="bulletin-result"><strong>${escape(metric.label)}</strong>
+      <span class="quarter-change ${change.tone}">${escape(change.label)}</span>
+      <span>${escape(unit.format(metric.current.value) + ' ' + document.currency)}</span></div>
+      ${context}
+      <div class="bulletin-links small"><a href="#hisse/${stock.symbol}" data-stock="${stock.symbol}">Hisseyi incele</a>
+      <a href="${escape(metric.current.url)}" data-track-source target="_blank" rel="noopener noreferrer">Kaynak raporu aç ↗</a></div>
+    </article>`
+  }).join('')
+}
+byId('bulletin-filters').addEventListener('click',event => {
+  const button = event.target.closest('[data-bulletin]')
+  if (!button) return
+  bulletinFilter = button.dataset.bulletin
+  byId('bulletin-filters').querySelectorAll('button').forEach(option =>
+    option.setAttribute('aria-pressed',String(option === button)))
+  renderBulletin()
+})
 function quarterChange(item) {
   const prior = item.previous?.value
   const current = item.current.value
@@ -499,7 +551,7 @@ function quarterSummary(item,currency) {
 }
 function showFinancial(data) {
   byId('financial-snapshot').hidden = !data?.items?.length
-  const focus = data?.items?.find(item => item.key === data.focus && Number.isFinite(item.change_percent))
+  const focus = focusMetric(data)
   byId('quarter-focus').hidden = !focus
   if (focus) {
     const end = date.format(new Date(data.period_end + 'T12:00:00Z'))
@@ -798,7 +850,7 @@ function selectView(route) {
   const view = target === 'editor' && session?.role !== 'editor' ? 'arastirma' : target
   const explicitPair = view === 'karsilastir' && Object.hasOwn(stocks,symbol) && Object.hasOwn(stocks,card)
   route = view === 'hisse' || explicitPair || (view === 'analiz' && symbol === 'ornek') ? route : view
-  if (!['arastirma','tarama','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) || (view === 'hisse' && !Object.hasOwn(stocks,symbol))) return
+  if (!['arastirma','bulten','tarama','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) || (view === 'hisse' && !Object.hasOwn(stocks,symbol))) return
   const nextStock = view === 'hisse' ? symbol : null
   if (currentStock !== nextStock || card) clearStockFilters()
   currentStock = nextStock
@@ -816,7 +868,7 @@ function selectView(route) {
     renderResearch()
   }
   if (view === 'takip') refreshNotices()
-  if (view === 'tarama') loadScreener()
+  if (view === 'tarama' || view === 'bulten') loadMarketReports()
   if (view === 'karsilastir') {
     if (explicitPair) {
       byId('compare-first').value = symbol

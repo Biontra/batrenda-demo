@@ -160,6 +160,12 @@ input[type=checkbox]{width:auto;min-height:auto}
 .scan-sheet tbody th span{font-weight:400}
 .scan-change{font-variant-numeric:tabular-nums;white-space:nowrap}
 .scan-change.up{color:#205738}.scan-change.down{color:#823b2c}
+.bulletin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.bulletin-card{display:flex;flex-direction:column}
+.bulletin-result{display:grid;gap:2px;margin:2px 0 10px;padding:12px;border-radius:9px;background:#f6f8f3}
+.bulletin-result .quarter-change{margin:0}
+.bulletin-links{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:auto;padding-top:7px}
+#bulletin-retry{margin-bottom:12px}
 @media(max-width:540px){
   .compare-sheet th,.compare-sheet td{font-size:.82rem}
   .compare-sheet .small{font-size:.74rem}

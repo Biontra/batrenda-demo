@@ -56,6 +56,7 @@
 <section class="discovery-directory" aria-labelledby="discovery-directory-title">
 <div class="row discovery-directory-heading"><h2 id="discovery-directory-title">Şirketler</h2>
 <div class="directory-links">
+<a class="small" href="#bulten" data-view="bulten">Yapay zekâ bülteni →</a>
 <a class="small" href="#tarama" data-view="tarama">Şirketleri tara →</a>
 <a class="small" href="#karsilastir/TUPRS/THYAO" data-view="karsilastir/TUPRS/THYAO">Tüpraş ve THY’yi karşılaştır →</a>
 </div></div>
@@ -77,6 +78,18 @@
 <section class="panel"><h2>Sanal portföy</h2><p id="cash-summary" class="metric"></p><button class="secondary" data-view="portfoy">Portföyü aç</button></section>
 <details class="panel discovery-sources" hidden><summary>Kaynakların güncelliği</summary><p id="source-freshness" class="small">Kaynak bilgileri yükleniyor…</p></details>
 </aside></div>
+</section>
+<section id="bulten" class="view" hidden>
+<div class="hero"><h1>Yapay zekâ bülteni</h1><p class="copy">Modelin şirket raporlarından seçtiği finansal bulgular.</p></div>
+<div class="research-filters" id="bulletin-filters" role="group" aria-label="Bülteni filtrele">
+<button type="button" data-bulletin="" aria-pressed="true">Tümü</button>
+<button type="button" data-bulletin="BIST" aria-pressed="false">BIST</button>
+<button type="button" data-bulletin="ABD" aria-pressed="false">ABD</button>
+<button type="button" data-bulletin="watch" aria-pressed="false">Takip ettiklerim</button>
+</div>
+<p id="bulletin-status" class="small" role="status"></p>
+<button type="button" class="secondary" id="bulletin-retry" hidden>Tekrar dene</button>
+<div class="bulletin-grid" id="bulletin-list"></div>
 </section>
 <section id="tarama" class="view" hidden>
 <div class="hero"><h1>Şirket tarama</h1><p class="copy">Son çeyreğin hasılat ve kâr değişimini geçen yılın aynı çeyreğine göre incele.</p></div>
@@ -180,7 +193,8 @@
 <p class="kicker">Yapay zekânın seçtiği bulgu</p>
 <h3 id="quarter-focus-title"></h3>
 <p class="small" id="quarter-focus-detail"></p>
-<a class="small" id="quarter-focus-source" data-track-source target="_blank" rel="noopener noreferrer">Kaynak raporu aç ↗</a>
+<div class="bulletin-links small"><a id="quarter-focus-source" data-track-source target="_blank" rel="noopener noreferrer">Kaynak raporu aç ↗</a>
+<a href="#bulten" data-view="bulten">Diğer bulguları gör</a></div>
 </section>
 <div id="financial-empty" class="panel" hidden>
 <p id="financial-status" class="small" role="status"></p>
