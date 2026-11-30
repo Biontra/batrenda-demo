@@ -53,7 +53,8 @@
 </article>
 </div>
 <section class="discovery-directory" aria-labelledby="discovery-directory-title">
-<h2 id="discovery-directory-title">Şirketler</h2>
+<div class="row discovery-directory-heading"><h2 id="discovery-directory-title">Şirketler</h2>
+<a class="small" href="#karsilastir/TUPRS/THYAO" data-view="karsilastir/TUPRS/THYAO">Tüpraş ve THY’yi karşılaştır →</a></div>
 <ul class="discovery-companies" id="discovery-companies"></ul>
 <p id="discovery-empty" class="small" hidden>Bu aramaya uyan şirket yok.</p>
 </section>
@@ -112,6 +113,11 @@
 <label class="grow">İkinci hisse<select id="compare-second"></select></label>
 <label>Dönem<select id="compare-period" disabled><option value="">Son raporlar</option></select></label></div>
 <p id="compare-status" class="small" role="status"></p>
+<div class="compare-sharing" id="compare-sharing" hidden>
+<button class="secondary" type="button" id="compare-copy">Karşılaştırma linkini kopyala</button>
+<span class="small" role="status" id="compare-copy-status"></span>
+<label id="compare-link-label" hidden>Karşılaştırma bağlantısı<input id="compare-link" type="url" readonly></label>
+</div>
 <div id="compare-columns" class="compare-grid"></div>
 </section>
 <section id="takip" class="view" hidden>

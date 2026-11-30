@@ -559,10 +559,10 @@ function comparisonTable(symbols,data) {
 }
 function renderComparison() {
   if (!comparison) return
-  const {symbols,result,documents}=comparison
+  const {symbols,result,documents,missingPeriod}=comparison
   const period=byId('compare-period').value
   const data=documents.map(document=>forPeriod(document,period))
-  const notes=[]
+  const notes=missingPeriod && !period ? ['Bağlantıdaki dönem bulunamadı. Son raporlar gösteriliyor.'] : []
   if (data.every(item=>item?.items?.length)) {
     if (data[0].currency !== data[1].currency) notes.push('Tutarlar kendi para birimlerinde.')
     if (data[0].period_end !== data[1].period_end) notes.push('Çeyrek bitiş tarihleri farklı.')
@@ -571,10 +571,16 @@ function renderComparison() {
   }
   byId('compare-status').textContent=notes.join(' ')
   const complete = data.every(document => document?.items?.length)
+  const route = ['karsilastir',...symbols,period].filter(Boolean).join('/')
+  if (location.hash !== '#' + route) history.replaceState(null,'','#' + route)
+  byId('compare-sharing').hidden = !complete
+  byId('compare-link').value = location.href
+  byId('compare-link-label').hidden = true
+  byId('compare-copy-status').textContent = ''
   byId('compare-columns').innerHTML=complete ? comparisonTable(symbols,data) : symbols.map((symbol,index)=>
     comparisonPanel(symbol,data[index],result[index].status==='rejected')).join('')
 }
-async function compareStocks() {
+async function compareStocks(requestedPeriod = '') {
   const request=++compareRequest
   comparison=null
   const symbols=['compare-first','compare-second'].map(id=>byId(id).value)
@@ -584,26 +590,42 @@ async function compareStocks() {
   picker.innerHTML='<option value="">Son raporlar</option>'
   picker.disabled=true
   panel.innerHTML=''
+  byId('compare-sharing').hidden = true
   if (symbols[0]===symbols[1]) {
     status.textContent='Karşılaştırmak için iki farklı hisse seç.'
     return
   }
   status.textContent='Kaynaklı çeyrek tabloları yükleniyor…'
   const result=await Promise.allSettled(symbols.map(symbol=>api('financials?symbol='+encodeURIComponent(symbol))))
-  if (request!==compareRequest) return
+  if (request!==compareRequest || byId('karsilastir').hidden) return
   const documents=result.map(item=>item.status==='fulfilled'?item.value.document:null)
-  comparison={symbols,result,documents}
   const first=new Set(documents[0]?.history?.map(row=>row.period_end) || [])
   const shared=documents[1]?.history?.map(row=>row.period_end).filter(end=>first.has(end)).sort().reverse() || []
   picker.innerHTML+=shared.map(end=>`<option value="${escape(end)}">${escape(
     date.format(new Date(end+'T12:00:00Z')))}</option>`).join('')
   picker.disabled=!shared.length
+  if (shared.includes(requestedPeriod)) picker.value=requestedPeriod
+  comparison={symbols,result,documents,missingPeriod:Boolean(requestedPeriod && !picker.value)}
   renderComparison()
 }
 byId('compare-period').addEventListener('change',renderComparison)
+byId('compare-copy').addEventListener('click',async () => {
+  const link = byId('compare-link')
+  const value = link.value
+  try {
+    await navigator.clipboard.writeText(value)
+    if (link.value === value) byId('compare-copy-status').textContent = 'Bağlantı kopyalandı.'
+  } catch {
+    if (link.value !== value || byId('compare-sharing').hidden) return
+    byId('compare-link-label').hidden = false
+    link.focus()
+    link.select()
+    byId('compare-copy-status').textContent = 'Bağlantıyı seçip kopyalayabilirsin.'
+  }
+})
 for (const field of ['compare-first','compare-second']) {
   byId(field).innerHTML = stockList.map(stock=>`<option value="${stock.symbol}">${stock.symbol} · ${stock.name}</option>`).join('')
-  byId(field).addEventListener('change',compareStocks)
+  byId(field).addEventListener('change',() => compareStocks())
 }
 byId('compare-second').value = 'MSFT'
 byId('stock-compare').addEventListener('click',() => {
@@ -612,7 +634,7 @@ byId('stock-compare').addEventListener('click',() => {
   if (byId('compare-second').value === currentStock) {
     byId('compare-second').value = currentStock === 'NVDA' ? 'MSFT' : 'NVDA'
   }
-  selectView('karsilastir')
+  selectView('karsilastir/' + currentStock + '/' + byId('compare-second').value)
   const heading=document.querySelector('#karsilastir h1')
   heading.tabIndex=-1
   heading.focus()
@@ -676,9 +698,10 @@ function focusStockCard() {
   card.scrollIntoView({block:'start'})
 }
 function selectView(route) {
-  const [target, symbol, card] = route.split('/')
+  const [target, symbol, card, reportDate] = route.split('/')
   const view = target === 'editor' && session?.role !== 'editor' ? 'arastirma' : target
-  route = view === 'hisse' || (view === 'analiz' && symbol === 'ornek') ? route : view
+  const explicitPair = view === 'karsilastir' && Object.hasOwn(stocks,symbol) && Object.hasOwn(stocks,card)
+  route = view === 'hisse' || explicitPair || (view === 'analiz' && symbol === 'ornek') ? route : view
   if (!['arastirma','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) || (view === 'hisse' && !Object.hasOwn(stocks,symbol))) return
   const nextStock = view === 'hisse' ? symbol : null
   if (currentStock !== nextStock || card) clearStockFilters()
@@ -697,7 +720,13 @@ function selectView(route) {
     renderResearch()
   }
   if (view === 'takip') refreshNotices()
-  if (view === 'karsilastir') compareStocks()
+  if (view === 'karsilastir') {
+    if (explicitPair) {
+      byId('compare-first').value = symbol
+      byId('compare-second').value = card
+    }
+    compareStocks(explicitPair ? reportDate : byId('compare-period').value)
+  }
   if (currentStock) loadFinancial(currentStock)
   window.scrollTo(0,0)
   focusStockCard()

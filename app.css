@@ -71,6 +71,8 @@ input[type=checkbox]{width:auto;min-height:auto}
 #discovery-lead-source{color:#f3f7eb;font-size:.88rem}
 .discovery-links a:focus-visible{outline-color:#b0d5b5}
 .discovery-directory{margin-bottom:32px}
+.discovery-directory-heading{margin-bottom:10px}
+.discovery-directory-heading h2{margin:0}
 .discovery-companies {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -131,6 +133,8 @@ input[type=checkbox]{width:auto;min-height:auto}
 .compare-sheet tbody th{font-weight:650}
 .compare-sheet td strong{font-variant-numeric:tabular-nums}
 .compare-sheet p{margin:12px clamp(8px,2.4vw,24px)}
+.compare-sharing{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 12px}
+.compare-sharing label{flex-basis:100%;max-width:680px}
 @media(max-width:540px){
   .compare-sheet th,.compare-sheet td{font-size:.82rem}
   .compare-sheet .small{font-size:.74rem}
