@@ -154,12 +154,6 @@
 <button class="secondary" type="button" data-stock-section="stock-financial-title">Finansal sonuçlar</button>
 <button class="secondary" type="button" data-stock-section="stock-feed-title">Haber ve açıklamalar</button>
 </nav>
-<section id="stock-latest" class="panel stock-latest" hidden aria-labelledby="stock-latest-title">
-<h2 id="stock-latest-title">Son şirket açıklaması</h2>
-<p id="stock-latest-meta" class="small"></p>
-<p id="stock-latest-headline"></p>
-<a id="stock-latest-link" data-track-source target="_blank" rel="noopener noreferrer">Kaynağı aç ↗</a>
-</section>
 <div class="layout"><div class="stack">
 <section class="stack" aria-labelledby="stock-financial-title">
 <h2 id="stock-financial-title" tabindex="-1">Finansal sonuçlar</h2>
@@ -168,7 +162,10 @@
 <button id="financial-retry" class="secondary" type="button" hidden>Tekrar dene</button>
 </div>
 <section id="financial-snapshot" class="panel" hidden aria-labelledby="financial-heading">
-<h2 id="financial-heading">Son yayımlanan finansal çeyrek</h2><p id="financial-period" class="small"></p><p id="financial-note" class="small"></p><ul id="financial-items" class="plain"></ul>
+<h2 id="financial-heading">Çeyrekte ne değişti?</h2>
+<p id="financial-period" class="small"></p>
+<div id="financial-items" class="quarter-summary"></div>
+<p id="financial-note" class="small"></p>
 </section>
 <section class="panel" id="financial-trend" hidden aria-labelledby="financial-trend-heading">
 <div class="row"><h2 id="financial-trend-heading">Çeyrek geçmişi</h2>
@@ -181,6 +178,12 @@
 </section>
 <section class="stack" aria-labelledby="stock-feed-title">
 <h2 id="stock-feed-title" tabindex="-1">Haber ve açıklamalar</h2>
+<section id="stock-latest" class="panel stock-latest" hidden aria-labelledby="stock-latest-title">
+<h3 id="stock-latest-title">Son şirket açıklaması</h3>
+<p id="stock-latest-meta" class="small"></p>
+<p id="stock-latest-headline"></p>
+<a id="stock-latest-link" data-track-source target="_blank" rel="noopener noreferrer">Kaynağı aç ↗</a>
+</section>
 <div class="panel">
 <div class="controls stock-filters">
 <label class="grow">Kartlarda ara<input type="search" id="stock-query" autocomplete="off"></label>

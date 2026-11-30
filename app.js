@@ -409,16 +409,48 @@ document.querySelectorAll('[data-stock-section]').forEach(button => button.addEv
 }))
 const compactMoney = new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:2})
 const pct = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1,signDisplay:'exceptZero'})
+function quarterChange(item) {
+  const prior = item.previous?.value
+  const current = item.current.value
+  if (!Number.isFinite(prior)) return {tone:'flat',label:'Geçen yıl karşılığı yok'}
+  if (current === prior) return {tone:'flat',label:'Geçen yılla aynı'}
+  const rising = current > prior
+  const tone = rising ? 'up' : 'down'
+  if (item.key !== 'revenue') {
+    if (prior < 0 && current > 0) return {tone,label:'Zarardan kâra geçti'}
+    if (prior > 0 && current < 0) return {tone,label:'Kârdan zarara geçti'}
+    if (prior < 0 && current < 0) return {tone,label:rising ? 'Zarar azaldı' : 'Zarar arttı'}
+  }
+  const change = pct.format(item.change_percent)
+  return {tone,label:Number.isFinite(item.change_percent) && change !== '0' ?
+    change + '% yıllık değişim' : rising ? 'Geçen yıla göre arttı' : 'Geçen yıla göre azaldı'}
+}
+function quarterSummary(item,currency) {
+  const change = quarterChange(item)
+  const value = point => unit.format(point.value) + ' ' + currency
+  const source = (point,label) =>
+    `<a data-track-source href="${escape(point.url)}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`
+  const distinctSources = item.previous && item.previous.url !== item.current.url
+  const prior = item.previous ? `<p class="small"><time datetime="${escape(item.previous.end)}">${escape(
+    date.format(new Date(item.previous.end + 'T12:00:00Z')))}</time> · ${escape(value(item.previous))}</p>` : ''
+  return `<article class="quarter-metric">
+    <h3>${escape(item.label)}</h3>
+    <strong class="quarter-value">${escape(value(item.current))}</strong>
+    <p class="quarter-change ${change.tone}">${escape(change.label)}</p>
+    ${prior}<div class="quarter-sources small">
+    ${source(item.current,distinctSources ? 'Son tutarın kaynağı' : 'Raporu aç')}
+    ${distinctSources ? source(item.previous,'Önceki tutarın kaynağı') : ''}</div>
+  </article>`
+}
 function showFinancial(data) {
   byId('financial-snapshot').hidden = !data?.items?.length
   showFinancialTrend(data)
   if (!data?.items?.length) return
   const end = date.format(new Date(data.period_end + 'T12:00:00Z'))
   const origin = data.origin || 'SEC XBRL'
-  byId('financial-heading').textContent = data.currency === 'USD' ? 'Son yayımlanan SEC çeyreği' : 'Son onaylanan BIST çeyreği'
   byId('financial-period').textContent = end + ' ile biten çeyrek · ' + origin + ' · ' + data.currency
   byId('financial-note').textContent = data.note || ''
-  byId('financial-items').innerHTML = financialItems(data)
+  byId('financial-items').innerHTML = data.items.map(item => quarterSummary(item,data.currency)).join('')
 }
 function trendRows(history,key) {
   return history.flatMap(quarter => quarter.items.filter(item=>item.key===key).map(item=>item.current))
