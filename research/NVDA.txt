@@ -1,0 +1,47 @@
+Batrenda · NVDA araştırma dosyası
+Oluşturulma: 2026-11-30T23:07:41+00:00
+
+Son kaynaklı çeyrek
+2026-07-26 · SEC XBRL · USD
+Paylaşım demosundaki rapor anlık görüntüsü.
+Hasılat: 96.221.000.000 USD
+Geçen yılın karşılaştırılan çeyreğine göre: %+105.85
+Kaynak: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+Faaliyet kârı: 63.734.000.000 USD
+Geçen yılın karşılaştırılan çeyreğine göre: %+124.10
+Kaynak: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+Net kâr: 59.688.000.000 USD
+Geçen yılın karşılaştırılan çeyreğine göre: %+125.90
+Kaynak: https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+
+Kaynaklı çeyrek geçmişi
+2026-07-26
+Hasılat: 96.221.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+Faaliyet kârı: 63.734.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+Net kâr: 59.688.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+2026-04-26
+Hasılat: 81.615.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/0001045810-26-000052-index.htm
+Faaliyet kârı: 53.536.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/0001045810-26-000052-index.htm
+Net kâr: 58.321.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/0001045810-26-000052-index.htm
+2025-10-26
+Hasılat: 57.006.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/0001045810-25-000230-index.htm
+Faaliyet kârı: 36.010.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/0001045810-25-000230-index.htm
+Net kâr: 31.910.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/0001045810-25-000230-index.htm
+2025-07-27
+Hasılat: 46.743.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+Faaliyet kârı: 28.440.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+Net kâr: 26.422.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/0001045810-26-000075-index.htm
+2025-04-27
+Hasılat: 44.062.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/0001045810-26-000052-index.htm
+Faaliyet kârı: 21.638.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/0001045810-26-000052-index.htm
+Net kâr: 18.775.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/0001045810-26-000052-index.htm
+2024-10-27
+Hasılat: 35.082.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/0001045810-25-000230-index.htm
+Faaliyet kârı: 21.869.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/0001045810-25-000230-index.htm
+Net kâr: 19.309.000.000 USD · https://www.sec.gov/Archives/edgar/data/1045810/000104581025000230/0001045810-25-000230-index.htm
+
+Şirket açıklamaları
+Yayımlanmış şirket açıklaması yok.
+
+Dosya paylaşım izni bulunan analist görüşleri
+Bu dosyaya eklenebilen kurum görüşü yok.

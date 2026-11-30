@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Batrenda — Hisse araştırma demosu</title>
+<meta property="og:title" content="Batrenda — Hisse araştırma demosu">
+<meta name="description" content="BIST ve ABD hisselerini, şirket raporlarını ve örnek analist görüşlerini incele.">
+<meta name="theme-color" content="#122f2a">
+<link rel="stylesheet" href="./app.css">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="#arastirma" data-view="arastirma">Batrenda<strong>.</strong></a>
+<nav class="nav" aria-label="Ana menü" hidden>
+<button data-view="arastirma" aria-current="page">Araştırma</button>
+<button data-view="analiz">Analist masası</button>
+<button data-view="karsilastir">Karşılaştır</button>
+<button data-view="takip" aria-label="Takip">Takip <span id="notice-badge" class="pill" hidden aria-hidden="true"></span></button>
+<button data-view="portfoy">Portföy</button>
+<button data-view="editor">Editör</button><button id="signout" type="button" hidden>Çıkış</button>
+</nav><span class="environment">Paylaşım demosu</span>
+</div></header>
+<main id="entrance" class="wrap">
+<div class="hero"><p class="kicker">Batrenda beta</p><h1>Davetli giriş</h1>
+<p id="entrance-status" class="copy" role="status">Oturum kontrol ediliyor…</p></div>
+<form id="invite-form" class="panel form" hidden>
+<label>Davet veya cihaz kodu<input required id="invite-code" type="password" minlength="48" maxlength="48" autocomplete="off"></label>
+<button class="primary">Giriş yap</button>
+<p id="invite-message" class="message" role="status"></p>
+</form>
+</main>
+<main id="workspace" class="wrap" hidden>
+<section id="arastirma" class="view">
+<div class="discovery-hero">
+<div class="discovery-intro">
+<p class="kicker">BIST &amp; ABD</p>
+<h1>Hisse araştırması</h1>
+<p class="copy">Şirket açıklamalarını, finansal sonuçları ve analist görüşlerini kaynağından incele.</p>
+<label>Şirket veya başlık ara<input id="feed-query" type="search" placeholder="Ör. NVDA veya Tüpraş" autocomplete="off" aria-controls="discovery-companies feed-list"></label>
+</div>
+<article id="discovery-lead" class="discovery-lead" hidden aria-labelledby="discovery-headline">
+<p class="kicker">Son şirket açıklaması</p>
+<p id="discovery-lead-meta"></p>
+<h2 id="discovery-headline"></h2>
+<div class="discovery-links">
+<a id="discovery-lead-stock" class="secondary">Şirketi incele <span aria-hidden="true">→</span></a>
+<a id="discovery-lead-source" data-track-source target="_blank" rel="noopener noreferrer">Kaynağı aç <span aria-hidden="true">↗</span></a>
+</div>
+</article>
+</div>
+<section class="discovery-directory" aria-labelledby="discovery-directory-title">
+<h2 id="discovery-directory-title">Şirketler</h2>
+<ul class="discovery-companies" id="discovery-companies"></ul>
+<p id="discovery-empty" class="small" hidden>Bu aramaya uyan şirket yok.</p>
+</section>
+<div class="layout"><section aria-labelledby="discovery-feed-title">
+<h2 id="discovery-feed-title">Araştırma akışı</h2>
+<div class="controls">
+<label>Piyasa<select id="feed-market"><option value="">Tümü</option><option>BIST</option><option>ABD</option></select></label>
+<label>İçerik<select id="feed-kind"><option value="">Tümü</option><option value="filing">Şirket açıklamaları</option><option value="rating">Analist görüşleri</option><option value="demo">Örnek analist görüşü</option><option value="local">Yerel editör kartı</option></select></label>
+</div>
+<p id="feed-count" class="small" role="status"></p>
+<div id="feed-list" class="stack"></div>
+</section><aside class="aside discovery-aside">
+<section class="panel"><h2>Analist görüşleri</h2><p class="small">Kurumların görüşlerini ve hedef fiyat değişikliklerini karşılaştır.</p>
+<div class="discovery-links"><button class="primary" data-view="analiz">Kurum görüşlerini incele</button><a id="discovery-demo" href="#analiz/ornek" data-view="analiz/ornek">Örnek analizi gör</a></div></section>
+<section class="panel"><h2>Takip listen</h2><p id="watch-summary" class="small"></p><button class="secondary" data-view="takip">Takip listeni aç</button></section>
+<section class="panel"><h2>Sanal portföy</h2><p id="cash-summary" class="metric"></p><button class="secondary" data-view="portfoy">Portföyü aç</button></section>
+<details class="panel discovery-sources" hidden><summary>Kaynakların güncelliği</summary><p id="source-freshness" class="small">Kaynak bilgileri yükleniyor…</p></details>
+</aside></div>
+</section>
+<section id="analiz" class="view" hidden>
+<div class="hero"><p class="kicker">Kurum araştırmaları</p><h1>Analist masası</h1><p class="copy">Kurumların son görüşlerini, hedef değişikliklerini ve dayanaklarını bir arada incele.</p></div>
+<div class="controls">
+<label class="grow">Hisse<select id="research-symbol"></select></label>
+<label>Dönem<select id="research-days"><option value="30">Son 30 gün</option><option value="90" selected>Son 90 gün</option><option value="180">Son 180 gün</option></select></label>
+<button type="button" id="research-demo" class="secondary" aria-pressed="false">Örnek senaryoyu aç</button>
+</div>
+<p id="research-message" class="message" role="status"></p>
+<div class="layout"><div class="stack">
+<section id="research-overview" class="panel" hidden aria-labelledby="research-overview-label">
+<h2 id="research-overview-label">Hedeflerin dağılımı</h2>
+<p class="small">Her kurumun dönem içindeki son kartı sayılır. Para birimleri ayrı gösterilir.</p>
+<div id="research-ranges" class="grid2"></div>
+</section>
+<section id="research-institutions" class="panel" hidden aria-labelledby="research-institutions-label">
+<h2 id="research-institutions-label">Kurum karşılaştırması</h2>
+<div class="research-filters" id="research-movements" role="group" aria-label="Görüş değişimini filtrele">
+<button type="button" data-movement="" aria-pressed="true">Tümü</button>
+<button type="button" data-movement="up" aria-pressed="false">Yükseltenler</button>
+<button type="button" data-movement="down" aria-pressed="false">Düşürenler</button>
+<button type="button" data-movement="steady" aria-pressed="false">Koruyanlar</button>
+</div>
+<div id="research-rows" class="stack"></div>
+</section>
+<section id="research-history-wrap" class="panel" hidden aria-labelledby="research-history-label">
+<h2 id="research-history-label">Görüş geçmişi</h2><ul id="research-history" class="plain"></ul>
+</section>
+</div><aside id="research-evidence" class="aside">
+<div class="panel"><div class="row"><h2>Şirketin birincil kaynakları</h2>
+<a id="research-stock-link" class="secondary" href="#hisse/NVDA" data-stock="NVDA">Hisse dosyası</a></div>
+<ul id="research-source-list" class="plain"></ul></div>
+</aside></div>
+</section>
+<section id="karsilastir" class="view" hidden>
+<div class="hero"><p class="kicker">Şirket finansalları</p><h1>Hisse karşılaştır</h1><p class="copy">İki şirketin son kaynaklı çeyreğini, geçen yıl değişimini ve asıl raporlarını incele.</p></div>
+<div class="controls"><label class="grow">Birinci hisse<select id="compare-first"></select></label>
+<label class="grow">İkinci hisse<select id="compare-second"></select></label>
+<label>Dönem<select id="compare-period" disabled><option value="">Son raporlar</option></select></label></div>
+<p id="compare-status" class="small" role="status"></p>
+<div id="compare-columns" class="compare-grid"></div>
+</section>
+<section id="takip" class="view" hidden>
+<div class="hero"><p class="kicker">Takip listesi</p><h1>İzlediğin hisseler</h1><p class="copy">Takip listeni düzenle ve bu hisselerle ilgili kartları gör.</p></div>
+<div class="layout"><div class="stack">
+<section class="panel" aria-labelledby="notice-heading" hidden>
+<div class="row"><h2 id="notice-heading">Takip bildirimleri</h2>
+<button class="secondary" id="read-all-notices" type="button" disabled>Tümünü okundu işaretle</button></div>
+<p class="small" id="notice-summary" role="status">Bildirimler yükleniyor…</p>
+<ul id="notices" class="plain"></ul>
+</section>
+<div id="watch-feed" class="stack"></div></div><aside class="aside">
+<details id="pricing-trial" class="panel" hidden>
+<summary>Ücretli paket fikri</summary>
+<p id="pricing-prompt" class="small"></p>
+<div class="meta"><button id="pricing-yes" class="secondary" type="button" disabled>Denemek isterim</button>
+<button id="pricing-no" class="secondary" type="button" disabled>Şimdilik istemem</button></div>
+<p id="pricing-message" class="message" role="status"></p>
+</details>
+<div id="pair-panel" class="panel" hidden>
+<h2>Cihaz bağla</h2><p class="small">Mevcut profilini başka bir tarayıcıyla açmak için tek kullanımlık, 10 dakikalık kod oluştur.</p>
+<button id="pair-button" class="secondary" type="button">Cihaz kodu oluştur</button>
+<label id="pair-code-label" hidden>Cihaz kodu<input id="pair-code" readonly></label>
+<p id="pair-message" class="message" role="status"></p></div>
+<div class="panel"><h2>Takip özeti</h2>
+<label>Dönem<select id="digest-days"><option value="7">Son 7 gün</option><option value="30" selected>Son 30 gün</option><option value="90">Son 90 gün</option></select></label>
+<p id="digest-count" class="small"></p><button id="digest-save" class="secondary" type="button">Özeti indir</button></div>
+<div class="panel"><h2>Hisse ekle</h2><form id="watch-form" class="form"><label>Sembol<select id="watch-symbol" required></select></label><button class="primary">Takibe ekle</button></form><ul id="watch-list" class="plain"></ul></div>
+</aside></div>
+</section>
+<section id="hisse" class="view" hidden>
+<div class="hero"><p id="stock-market" class="kicker"></p><h1 id="stock-name"></h1><p id="stock-summary" class="copy"></p></div>
+<nav class="stock-jumps" aria-label="Hisse dosyası bölümleri">
+<button class="secondary" type="button" data-stock-section="stock-financial-title">Finansal sonuçlar</button>
+<button class="secondary" type="button" data-stock-section="stock-feed-title">Haber ve açıklamalar</button>
+</nav>
+<section id="stock-latest" class="panel stock-latest" hidden aria-labelledby="stock-latest-title">
+<h2 id="stock-latest-title">Son şirket açıklaması</h2>
+<p id="stock-latest-meta" class="small"></p>
+<p id="stock-latest-headline"></p>
+<a id="stock-latest-link" data-track-source target="_blank" rel="noopener noreferrer">Kaynağı aç ↗</a>
+</section>
+<div class="layout"><div class="stack">
+<section class="stack" aria-labelledby="stock-financial-title">
+<h2 id="stock-financial-title" tabindex="-1">Finansal sonuçlar</h2>
+<div id="financial-empty" class="panel" hidden>
+<p id="financial-status" class="small" role="status"></p>
+<button id="financial-retry" class="secondary" type="button" hidden>Tekrar dene</button>
+</div>
+<section id="financial-snapshot" class="panel" hidden aria-labelledby="financial-heading">
+<h2 id="financial-heading">Son yayımlanan finansal çeyrek</h2><p id="financial-period" class="small"></p><p id="financial-note" class="small"></p><ul id="financial-items" class="plain"></ul>
+</section>
+<section class="panel" id="financial-trend" hidden aria-labelledby="financial-trend-heading">
+<div class="row"><h2 id="financial-trend-heading">Çeyrek geçmişi</h2>
+<label>Gösterge<select id="trend-metric"></select></label></div>
+<p id="trend-note" class="small"></p>
+<canvas id="trend-chart" aria-hidden="true"></canvas>
+<table class="trend-table"><thead><tr><th scope="col">Dönem sonu</th><th scope="col" id="trend-value-label">Tutar</th><th scope="col">Kaynak</th></tr></thead>
+<tbody id="trend-body"></tbody></table>
+</section>
+</section>
+<section class="stack" aria-labelledby="stock-feed-title">
+<h2 id="stock-feed-title" tabindex="-1">Haber ve açıklamalar</h2>
+<div class="panel">
+<div class="controls stock-filters">
+<label class="grow">Kartlarda ara<input type="search" id="stock-query" autocomplete="off"></label>
+<label>İçerik türü<select id="stock-kind"><option value="">Tümü</option><option value="filing">Şirket açıklamaları</option><option value="rating">Analist görüşleri</option></select></label>
+<button id="stock-clear" class="secondary" type="button" hidden>Filtreleri temizle</button>
+</div>
+<p id="stock-results" class="small" role="status"></p>
+</div>
+<div id="stock-feed" class="stack"></div>
+</section></div><aside class="aside">
+<div class="panel"><h2>Takip durumu</h2><p id="stock-position" class="small"></p>
+<button id="stock-watch" class="secondary" type="button">Takip et</button> <button id="stock-research" class="secondary" type="button">Analist görüşleri</button> <button id="stock-compare" class="secondary" type="button">Başka hisseyle karşılaştır</button> <a id="stock-brief" class="secondary" href="./research/NVDA.txt">Araştırma dosyasını indir</a></div>
+<div class="panel"><h2>Fiyat ve pozisyon</h2><p id="stock-holding" class="small"></p>
+<button class="secondary" data-view="portfoy">Portföyü aç</button></div>
+</aside></div></section>
+<section id="portfoy" class="view" hidden>
+<div class="hero"><p class="kicker">80 USD ile başla</p><h1>Sanal portföy</h1><p class="copy">Nakit, ortalama maliyet ve işlemler. Kendi senaryonu elle girdiğin fiyatlarla dene.</p></div>
+<div class="layout"><div class="stack">
+<div class="grid2"><div class="panel"><span class="small">Kullanılabilir nakit</span><div id="cash" class="metric"></div></div><div class="panel"><span class="small">Gerçekleşen sanal sonuç</span><div id="realized" class="metric"></div></div></div>
+<div class="panel"><div class="row"><span class="small">Elle fiyatlarla portföy değeri</span><strong id="equity"></strong></div>
+<div class="row"><span class="small">Gerçekleşmemiş sanal sonuç</span><strong id="unrealized"></strong></div></div>
+<div class="panel"><h2>Açık pozisyonlar</h2><ul id="holdings" class="plain"></ul></div>
+<div class="panel"><div class="row"><h2>İşlem günlüğü</h2><button id="trade-export" class="secondary" type="button" disabled>CSV indir</button></div><ul id="trades" class="plain"></ul></div>
+</div><aside class="aside">
+<form id="trade-form" class="panel form">
+<h2>Sanal işlem ekle</h2>
+<label>Hisse<select id="trade-symbol" required></select></label>
+<div class="grid2"><label>İşlem<select id="trade-side"><option value="buy">Alım</option><option value="sell">Satım</option></select></label><label>Adet<input id="trade-qty" inputmode="decimal" placeholder="0,25" required></label></div>
+<label id="price-label"><span>Pay başına fiyat (<span id="price-unit">USD</span>)</span><input id="trade-price" inputmode="decimal" placeholder="100" required></label>
+<label id="fx-label" hidden>İşlem kuru (1 USD karşılığı TL)<input id="trade-fx" inputmode="decimal" placeholder="45"></label>
+<button class="primary">İşlemi kaydet</button>
+<p id="trade-message" class="message" role="status"></p>
+</form>
+<form id="mark-form" class="panel form" hidden>
+<h2>Elle değerle</h2><p class="small">Girdiğin fiyat yalnızca simülasyon değerini değiştirir.</p>
+<label>Değerlenecek pozisyon<select id="mark-symbol" required></select></label>
+<label><span>Pay başına elle fiyat (<span id="mark-unit">USD</span>)</span><input id="mark-price" inputmode="decimal" required></label>
+<label id="mark-fx-label" hidden>Değerleme kuru (1 USD karşılığı TL)<input id="mark-fx" inputmode="decimal"></label>
+<button class="secondary">Değeri kaydet</button>
+<p id="mark-message" class="message" role="status"></p>
+</form>
+</aside></div>
+</section>
+<section id="editor" class="view" hidden>
+<div class="hero"><p class="kicker">İçerik hazırlama</p><h1>Editör masası</h1><p class="copy">Kaynaklı kartı bir AI aracında taslağa dönüştür, kontrol et ve bu tarayıcıdaki akışta yayımla.</p></div>
+<div class="layout"><div class="stack">
+<details id="pilot-panel" class="panel"><summary>Pilot ölçümleri</summary>
+<p class="small">Davetli okurlardan gelen günlük toplamlar. Editör denemeleri dahil edilmez.</p>
+<ul id="pilot-metrics" class="plain"></ul>
+</details>
+<section class="panel form" aria-labelledby="source-heading">
+<h2 id="source-heading">Resmî kaynak kuyruğu</h2>
+<div class="controls"><label class="grow">Akış<select id="linked-provider"></select></label><button id="linked-sync" type="button" class="primary">Kaynağı yenile</button></div>
+<p id="linked-health" class="small"></p>
+<div class="controls">
+<label class="grow">Kuyrukta ara<input id="linked-search" type="search" placeholder="Ör. MSFT, SEC"></label>
+<label>Durum<select id="linked-filter"><option value="">Tümü</option><option value="pending">Onay bekliyor</option><option value="ready">Taslak hazır</option><option value="published">Yayında</option><option value="retracted">Geri çekildi</option></select></label>
+</div>
+<label>Kaynak kaydı<select id="linked-item"></select></label>
+<button id="queue-reload" type="button" class="secondary">Taslak durumunu yenile</button>
+<div id="linked-evidence"></div>
+<div id="linked-related"></div>
+<label>Kaynakta doğruladığın ek bilgiler<textarea id="linked-notes" maxlength="3500" rows="2"></textarea></label>
+<div class="meta"><button id="linked-ai" type="button" class="secondary">Yerel AI ile taslak oluştur</button>
+<button id="linked-source-draft" type="button" class="secondary" disabled>Kaynak bilgisinden taslak</button></div>
+<label>Kart başlığı<input id="linked-title" maxlength="130"></label>
+<label>Türkçe özet<textarea id="linked-summary" maxlength="650" rows="3"></textarea></label>
+<label class="row"><span>Kaynağı, özeti ve yayın hakkını kontrol ettim.</span><input id="linked-confirm" type="checkbox"></label>
+<div class="meta"><button id="linked-save" type="button" class="secondary" disabled>Taslağı kaydet</button><button id="linked-publish" type="button" class="primary" disabled>Kaynak kartını yayımla</button><button id="linked-retract" type="button" class="secondary" disabled>Kaynak kartını geri çek</button></div>
+<p id="linked-message" class="message" role="status"></p>
+<details id="source-history"><summary>Yayın geçmişi</summary><ul id="source-revisions" class="plain"></ul></details>
+</section>
+<details class="panel"><summary>Resmî bağlantıyı elle ekle</summary>
+<form id="manual-source" class="form">
+<label>Sembol<select id="manual-symbol" required></select></label>
+<label>Resmî bildirim adresi<input id="manual-url" type="url" maxlength="500" placeholder="https://…" required></label>
+<label>Bildirim tarihi<input id="manual-date" type="date" required></label>
+<label>Kaynak başlığı<input id="manual-headline" maxlength="260" required></label>
+<label>Doğrulanmış kısa olgu<textarea id="manual-facts" rows="2" maxlength="1600" required></textarea></label>
+<button class="primary">İnceleme kuyruğuna ekle</button>
+<p id="manual-message" class="message" role="status"></p>
+</form>
+</details>
+<details class="panel"><summary>BIST çeyrek verisi ekle</summary>
+<form id="bist-form" class="form">
+<label>BIST hissesi<select id="bist-symbol" required></select></label>
+<label>Resmî rapor adresi<input id="bist-url" type="url" maxlength="500" required></label>
+<div class="grid2"><label>Açıklama tarihi<input id="bist-filed" type="date" required></label><label>Çeyrek sonu<input id="bist-period_end" type="date" required></label></div>
+<div class="grid2"><label>Karşılaştırılan önceki çeyrek sonu<input id="bist-previous_end" type="date"></label>
+<label>Rapor ölçeği<select id="bist-unit"><option value="1">TL</option><option value="1000">Bin TL</option><option value="1000000">Milyon TL</option></select></label></div>
+<p class="small">Rapordaki üç aylık sütunları kullan. Değerleri nokta ve virgül olmadan gir.</p>
+<div class="grid2"><label>Hasılat<input id="bist-revenue" inputmode="numeric"></label><label>Önceki yıl hasılatı<input id="bist-prior_revenue" inputmode="numeric"></label></div>
+<div class="grid2"><label>Esas faaliyet kârı<input id="bist-operating" inputmode="numeric"></label><label>Önceki yıl esas faaliyet kârı<input id="bist-prior_operating" inputmode="numeric"></label></div>
+<div class="grid2"><label>Ana ortaklık net kârı<input id="bist-net" inputmode="numeric"></label><label>Önceki yıl ana ortaklık net kârı<input id="bist-prior_net" inputmode="numeric"></label></div>
+<label>Raporlama notu<input id="bist-note" maxlength="300"></label>
+<label class="row"><span>Raporu, çeyrek sütunlarını ve sunum ölçeğini kontrol ettim.</span><input id="bist-reviewed" type="checkbox" required></label>
+<button class="primary">BIST çeyrek verisini yayımla</button>
+<p id="bist-message" class="message" role="status"></p>
+</form></details>
+<details class="panel"><summary>Analist görüşü ve hedef fiyat</summary>
+<p id="rating-policy-message" class="small"></p>
+<details id="supplier-inbox" hidden><summary>Otomatik sağlayıcı aktarımları</summary>
+<ul id="supplier-batches" class="plain"></ul></details>
+<form id="rating-form" class="form" hidden>
+<div class="grid2"><label>İzinli sağlayıcı<select id="rating-license" required></select></label>
+<label>Sembol<select id="rating-symbol" required></select></label></div>
+<label>Kaynak adresi<input id="rating-url" type="url" required maxlength="600" placeholder="https://…"></label>
+<div class="grid2"><label>Yayımlayan kurum<input id="rating-institution" required maxlength="110"></label>
+<label>Rapor tarihi<input id="rating-date" type="date" required></label></div>
+<label>Analist adı<input id="rating-analyst" maxlength="110"></label>
+<div class="grid2"><label>Önceki görüş<input id="rating-previous_view" maxlength="60"></label>
+<label>Yeni görüş<input id="rating-new_view" maxlength="60" required></label></div>
+<div class="grid2"><label>Önceki hedef<input id="rating-previous_target" inputmode="decimal"></label>
+<label>Yeni hedef<input id="rating-new_target" inputmode="decimal"></label></div>
+<label>Para birimi<select id="rating-currency"><option value="">Seç</option><option>USD</option><option>TRY</option><option>EUR</option><option>GBP</option></select></label>
+<label>Kurumun gerekçesi<textarea id="rating-rationale" maxlength="500" rows="2"></textarea></label>
+<button class="primary">Analist kartını kuyruğa al</button>
+</form>
+<details id="rating-import-panel" hidden><summary>Sağlayıcı CSV’sini yükle</summary>
+<form id="rating-import-form" class="form">
+<label>İzinli sağlayıcı<select id="rating-import-license" required></select></label>
+<label>CSV dosyası<input id="rating-import-file" type="file" accept=".csv,text/csv" required></label>
+<div class="meta"><button class="secondary" id="rating-template" type="button">CSV şablonunu indir</button>
+<button class="secondary">Önizle</button><button class="primary" id="rating-import-commit" type="button" disabled>Kuyruğa aktar</button></div>
+<p id="rating-import-message" class="message" role="status"></p><ul id="rating-import-rows" class="plain"></ul>
+</form></details>
+<label>İncelenecek analist kartı<select id="rating-item"></select></label>
+<div id="rating-preview"></div>
+<label class="row"><span>Kaynağı, hedef fiyatı ve gösterim iznini kontrol ettim.</span><input id="rating-confirm" type="checkbox"></label>
+<div class="meta"><button id="rating-publish" type="button" class="primary" disabled>Analist kartını yayımla</button>
+<button id="rating-retract" type="button" class="secondary" disabled>Analist kartını geri çek</button></div>
+<p id="rating-message" class="message" role="status"></p>
+</details>
+<details id="legacy-editor" class="panel"><summary>Elle hazırlanan tarayıcı taslakları</summary>
+<form id="draft-form" class="panel form">
+<h2>1. Kaynak seç ve taslak hazırla</h2>
+<label>Şirket açıklaması<select id="editor-source" required></select></label>
+<label>AI için hazır talimat<textarea id="editor-prompt" rows="5" readonly></textarea></label>
+<button type="button" id="copy-prompt" class="secondary">Talimatı kopyala</button>
+<button type="button" id="sample-draft" class="secondary">Örnek taslağı doldur</button>
+<p id="copy-message" class="message" role="status"></p>
+<h2>2. Kaynakla karşılaştır</h2>
+<label>Kart başlığı<input id="draft-title" required maxlength="130"></label>
+<label>Türkçe özet<textarea id="draft-summary" required maxlength="650" rows="4"></textarea></label>
+<button class="primary">Onay önizlemesini aç</button>
+</form>
+<div id="review" class="panel" hidden>
+<h2>3. Yayın onayı</h2>
+<div id="review-card"></div>
+<label class="row"><span>Başlığı, bilgileri ve kaynağı karşılaştırdım.</span><input id="review-confirm" type="checkbox"></label>
+<button id="publish" class="primary" disabled>Yerel akışta yayımla</button>
+<p id="review-message" class="message" role="status"></p>
+</div>
+</details>
+</div><aside id="legacy-publications" class="aside"><div class="panel">
+<h2>Tarayıcı taslaklarından yayımlananlar</h2><p class="small">Onaylanan kartlar bu tarayıcıda kalır.</p>
+<ul id="editor-list" class="plain"></ul>
+</div></aside></div></section>
+</main>
+<footer><div class="wrap">Canlı fiyat ve lisanslı analist akışı bağlı değil. “Sentetik” etiketli kartlar ürün gösterimidir. Sanal işlemler gerçek emir oluşturmaz. Raporlar demo için alınmış bir anlık görüntüdür. Takip ve sanal işlemlerin bu tarayıcıda kalır.<p id="storage-message" class="small" role="status"></p></div></footer>
+<script src="./research.js" defer></script>
+<script src="./demo.js" defer></script>
+<script src="./app.js" defer></script>
+</body>
+</html>
