@@ -127,11 +127,10 @@ input[type=checkbox]{width:auto;min-height:auto}
 .compare-sheet th,.compare-sheet td{padding:14px clamp(8px,2.4vw,24px);vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .compare-sheet thead th:first-child{width:23%}
 .compare-sheet th+th,.compare-sheet td{border-left:1px solid var(--line)}
-.compare-sheet th span,.compare-sheet td a,.compare-annual{display:block}
+.compare-sheet th>span,.compare-sheet td a,.compare-annual{display:block}
 .compare-sheet tbody th{font-weight:650}
 .compare-sheet td strong{font-variant-numeric:tabular-nums}
 .compare-sheet p{margin:12px clamp(8px,2.4vw,24px)}
-.compare-origin{display:inline!important}
 @media(max-width:540px){
   .compare-sheet th,.compare-sheet td{font-size:.82rem}
   .compare-sheet .small{font-size:.74rem}

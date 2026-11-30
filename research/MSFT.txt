@@ -1,9 +1,8 @@
 Batrenda · MSFT araştırma dosyası
-Oluşturulma: 2026-11-30T23:07:41+00:00
+Oluşturulma: 2026-11-30T23:08:04+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
-Paylaşım demosundaki rapor anlık görüntüsü.
 Hasılat: 92.279.000.000 USD
 Geçen yılın karşılaştırılan çeyreğine göre: %+18.80
 Kaynak: https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/0001193125-26-436133-index.htm

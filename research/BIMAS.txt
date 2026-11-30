@@ -1,9 +1,9 @@
 Batrenda · BIMAS araştırma dosyası
-Oluşturulma: 2026-11-30T23:07:41+00:00
+Oluşturulma: 2026-11-30T23:08:04+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · KAP · TL
-Paylaşım demosundaki rapor anlık görüntüsü.
+Konsolide üç aylık sütunlar kullanılmıştır.
 Hasılat: 245.736.055.000 TL
 Geçen yılın karşılaştırılan çeyreğine göre: %+5.41
 Kaynak: https://www.kap.org.tr/tr/Bildirim/1695704
