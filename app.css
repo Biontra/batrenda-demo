@@ -90,6 +90,7 @@ input[type=checkbox]{width:auto;min-height:auto}
 .discovery-directory-heading h2{margin:0}
 .directory-links{display:flex;flex-wrap:wrap;gap:8px 16px}
 .directory-more{margin-top:10px}
+.controls .feed-watch-filter{display:flex;align-items:center;gap:7px;min-width:0;min-height:41px}
 .discovery-companies {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -169,6 +170,13 @@ input[type=checkbox]{width:auto;min-height:auto}
 .bulletin-result .quarter-change{margin:0}
 .bulletin-links{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:auto;padding-top:7px}
 #bulletin-retry{margin-bottom:12px}
+.policy-panel{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:9px}
+.policy-panel summary{cursor:pointer;font-weight:650}
+.policy-panel form{margin-top:15px}
+.policy-rights{border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+.policy-rights label,.policy-confirm{display:flex;align-items:center;gap:7px}
+#paid-pilot-form{margin-top:16px}
+#paid-invite-label{margin-top:10px}
 @media(max-width:540px){
   .compare-sheet th,.compare-sheet td{font-size:.82rem}
   .compare-sheet .small{font-size:.74rem}

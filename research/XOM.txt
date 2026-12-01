@@ -1,5 +1,5 @@
 Batrenda · XOM araştırma dosyası
-Oluşturulma: 2026-11-30T23:27:24+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
@@ -25,7 +25,9 @@ Hasılat: 81.506.000.000 USD · https://www.sec.gov/Archives/edgar/data/2115436/
 Net kâr: 7.082.000.000 USD · https://www.sec.gov/Archives/edgar/data/2115436/000003408826000093/0000034088-26-000093-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-11-02 · ExxonMobil, eylül çeyreğini yeni şirket kaydıyla bildirdi
+ExxonMobil Holdings Corporation’ın 10-Q dosyası 30 Eylül 2026’da biten dönemi kapsıyor. XOM sembolü raporun kapak sayfasında yer alıyor.
+Kaynak: https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

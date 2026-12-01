@@ -1,5 +1,5 @@
 Batrenda · GOOGL araştırma dosyası
-Oluşturulma: 2026-11-30T23:26:04+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 30.606.000.000 USD · https://www.sec.gov/Archives/edgar/data/1
 Net kâr: 34.540.000.000 USD · https://www.sec.gov/Archives/edgar/data/1652044/000165204426000048/0001652044-26-000048-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-10-29 · Alphabet, Google Cloud’un çeyrek gelirini 30,7 milyar dolar açıkladı
+Alphabet’in 10-Q raporunda Google Cloud geliri geçen yılın aynı çeyreğinde 15,2 milyar dolardı. Bölümün çeyreklik faaliyet kârı 11,1 milyar dolara çıktı.
+Kaynak: https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

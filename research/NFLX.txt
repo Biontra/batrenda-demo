@@ -1,5 +1,5 @@
 Batrenda · NFLX araştırma dosyası
-Oluşturulma: 2026-11-30T23:26:04+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 3.346.999.000 USD · https://www.sec.gov/Archives/edgar/data/10
 Net kâr: 2.890.351.000 USD · https://www.sec.gov/Archives/edgar/data/1065280/000106528026000138/0001065280-26-000138-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-10-21 · Netflix, eylül çeyreğinin SEC raporunu sundu
+21 Ekim’de kayda alınan 10-Q, 30 Eylül 2026’da biten çeyreğe ait. SEC kayıt sayfası şirketin rapor metnini ve etiketli tabloları listeliyor.
+Kaynak: https://www.sec.gov/Archives/edgar/data/1065280/000106528026000291/0001065280-26-000291-index.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

@@ -1,5 +1,5 @@
 Batrenda · TSLA araştırma dosyası
-Oluşturulma: 2026-11-30T23:26:04+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 399.000.000 USD · https://www.sec.gov/Archives/edgar/data/1318
 Net kâr: 409.000.000 USD · https://www.sec.gov/Archives/edgar/data/1318605/000162828026026673/0001628280-26-026673-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-10-22 · Tesla, çeyrekte 475 milyon dolarlık düzenleyici kredi gelirini ters kaydetti
+Tesla’nın 10-Q raporuna göre düzeltme, daha önce teslim edilen otomotiv kredilerinin sözleşme kapsamında iadesinden kaynaklandı.
+Kaynak: https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

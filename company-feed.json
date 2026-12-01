@@ -19,6 +19,15 @@
       "summary": "Walmart, 19 Kasım 2026 tarihli 8-K formunda faaliyet sonuçları ve finansal durum başlığı altında sonuçların duyurulduğunu bildirdi. Belge, ilgili açıklamayı ek olarak listeliyor."
     },
     {
+      "id": 50,
+      "symbol": "COST",
+      "date": "2026-11-10",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000134/cost-20261107.htm",
+      "title": "Costco, hisse başına 30 dolar özel nakit temettü açıkladı",
+      "summary": "Costco’nun 8-K bildirimine göre hak sahipliği için kayıt tarihi 24 Kasım, açıklanan ödeme tarihi 4 Aralık 2026."
+    },
+    {
       "id": 24,
       "symbol": "BIMAS",
       "date": "2026-11-09",
@@ -37,6 +46,33 @@
       "summary": "Türk Hava Yolları, Ekim 2026 konsolide trafik sonuçlarına ilişkin belgeyi yatırımcı ilişkileri sayfasında yayımladı."
     },
     {
+      "id": 56,
+      "symbol": "TUPRS",
+      "date": "2026-11-06",
+      "source": "KAP",
+      "url": "https://www.kap.org.tr/tr/Bildirim/1694197",
+      "title": "Tüpraş dokuz aylık konsolide raporunu yayımladı",
+      "summary": "30 Eylül 2026’da sona eren döneme ait konsolide tablolar ve rapor eki KAP üzerinden erişime açıldı."
+    },
+    {
+      "id": 43,
+      "symbol": "V",
+      "date": "2026-11-05",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm",
+      "title": "Visa, eylülde biten mali yılın raporunu yayımladı",
+      "summary": "Visa’nın 10-K raporunda teknoloji varlıklarının brüt değeri 7,46 milyar dolar olarak yer aldı. Önceki mali yıl sonundaki değer 6,60 milyar dolardı."
+    },
+    {
+      "id": 47,
+      "symbol": "AMD",
+      "date": "2026-11-04",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm",
+      "title": "AMD, çeyreklik brüt marjını %54 açıkladı",
+      "summary": "26 Eylül’de biten üç ayda brüt marj, geçen yılın aynı dönemindeki %52’nin üzerine çıktı. Şirket, veri merkezi gelirinin ürün karmasına katkısını vurguladı."
+    },
+    {
       "id": 23,
       "symbol": "THYAO",
       "date": "2026-11-04",
@@ -44,6 +80,24 @@
       "url": "https://www.kap.org.tr/tr/Bildirim/1691983",
       "title": "Türk Hava Yolları konsolide finansal raporunu yayımladı",
       "summary": "Türk Hava Yolları, 30 Eylül 2026’da biten döneme ait konsolide finansal tabloları KAP’a bildirdi. Üç aylık karşılaştırma gelir tablosunda ayrı sütunlarda yer alıyor."
+    },
+    {
+      "id": 54,
+      "symbol": "JPM",
+      "date": "2026-11-03",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/0001628280-26-069523-index.htm",
+      "title": "JPMorgan Chase, eylül çeyreğinin SEC raporunu sundu",
+      "summary": "3 Kasım’da kayda alınan 10-Q, 30 Eylül 2026’da biten çeyreği kapsıyor. Asıl dosya, finansal tabloları ve ekleri EDGAR üzerinden açıyor."
+    },
+    {
+      "id": 28,
+      "symbol": "AAPL",
+      "date": "2026-11-03",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+      "title": "Apple’ın yıllık raporunda hizmet satışları %13 arttı",
+      "summary": "Apple, 2026 mali yılında hizmetlerin net satışını 123,3 milyar dolar olarak açıkladı. Şirket artışta reklam ve bulut hizmetlerinin etkisini belirtti."
     },
     {
       "id": 20,
@@ -55,6 +109,42 @@
       "summary": "UnitedHealth Group, 30 Eylül 2026’da biten dönemin 10-Q raporunu 3 Kasım’da SEC’ye sundu. Dosyada üç aylık finansal tablolar ve XBRL ekleri yer alıyor."
     },
     {
+      "id": 51,
+      "symbol": "XOM",
+      "date": "2026-11-02",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/2115436/000211543626000020/xom-20260930.htm",
+      "title": "ExxonMobil, eylül çeyreğini yeni şirket kaydıyla bildirdi",
+      "summary": "ExxonMobil Holdings Corporation’ın 10-Q dosyası 30 Eylül 2026’da biten dönemi kapsıyor. XOM sembolü raporun kapak sayfasında yer alıyor."
+    },
+    {
+      "id": 34,
+      "symbol": "AMZN",
+      "date": "2026-10-30",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+      "title": "Amazon, AWS’nin çeyreklik satışını 46 milyar dolara yakın açıkladı",
+      "summary": "Amazon’un 10-Q raporunda AWS net satışı 46,0 milyar dolar, geçen yılın aynı çeyreğinde 33,0 milyar dolar. AWS faaliyet kârı 17,8 milyar dolara ulaştı."
+    },
+    {
+      "id": 32,
+      "symbol": "GOOGL",
+      "date": "2026-10-29",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+      "title": "Alphabet, Google Cloud’un çeyrek gelirini 30,7 milyar dolar açıkladı",
+      "summary": "Alphabet’in 10-Q raporunda Google Cloud geliri geçen yılın aynı çeyreğinde 15,2 milyar dolardı. Bölümün çeyreklik faaliyet kârı 11,1 milyar dolara çıktı."
+    },
+    {
+      "id": 57,
+      "symbol": "MSFT",
+      "date": "2026-10-28",
+      "source": "Microsoft Yatırımcı İlişkileri",
+      "url": "https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast",
+      "title": "Microsoft çeyreklik gelirini 92,3 milyar dolar açıkladı",
+      "summary": "Şirket geçen yılın aynı dönemine göre %19 gelir artışı bildirdi. Faaliyet kârı 45,9 milyar dolar oldu."
+    },
+    {
       "id": 25,
       "symbol": "AKBNK",
       "date": "2026-10-27",
@@ -62,6 +152,42 @@
       "url": "https://www.kap.org.tr/tr/Bildirim/1688328",
       "title": "Akbank konsolide raporun sorumluluk beyanını yayımladı",
       "summary": "Akbank, 30 Eylül 2026 tarihli konsolide finansal tablolar ve sınırlı denetim raporuna ilişkin yönetim beyanını KAP’a bildirdi."
+    },
+    {
+      "id": 41,
+      "symbol": "TSLA",
+      "date": "2026-10-22",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm",
+      "title": "Tesla, çeyrekte 475 milyon dolarlık düzenleyici kredi gelirini ters kaydetti",
+      "summary": "Tesla’nın 10-Q raporuna göre düzeltme, daha önce teslim edilen otomotiv kredilerinin sözleşme kapsamında iadesinden kaynaklandı."
+    },
+    {
+      "id": 40,
+      "symbol": "META",
+      "date": "2026-10-22",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+      "title": "Meta’nın çeyreklik araştırma ve geliştirme gideri %32 arttı",
+      "summary": "Meta, eylül çeyreği için araştırma ve geliştirme giderini 20,1 milyar dolar olarak bildirdi. Şirket altyapı, çalışan giderleri ve üçüncü taraf yapay zekâ kullanımını artış nedenleri arasında saydı."
+    },
+    {
+      "id": 55,
+      "symbol": "NFLX",
+      "date": "2026-10-21",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/1065280/000106528026000291/0001065280-26-000291-index.htm",
+      "title": "Netflix, eylül çeyreğinin SEC raporunu sundu",
+      "summary": "21 Ekim’de kayda alınan 10-Q, 30 Eylül 2026’da biten çeyreğe ait. SEC kayıt sayfası şirketin rapor metnini ve etiketli tabloları listeliyor."
+    },
+    {
+      "id": 53,
+      "symbol": "AVGO",
+      "date": "2026-09-10",
+      "source": "SEC EDGAR",
+      "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000080/0001730168-26-000080-index.htm",
+      "title": "Broadcom, ağustos başında biten dönemin çeyrek raporunu sundu",
+      "summary": "SEC’ye sunulan 10-Q, 2 Ağustos 2026’da biten çeyreği kapsıyor. Rapor ve tabloların etiketli veri dosyaları EDGAR kaydından açılabiliyor."
     }
   ],
   "sources": []

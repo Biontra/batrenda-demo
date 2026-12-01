@@ -1,5 +1,5 @@
 Batrenda · JPM araştırma dosyası
-Oluşturulma: 2026-11-30T23:26:04+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
@@ -22,7 +22,9 @@ Net kâr: 14.987.000.000 USD · https://www.sec.gov/Archives/edgar/data/19617/00
 Net kâr: 14.643.000.000 USD · https://www.sec.gov/Archives/edgar/data/19617/000162828026029344/0001628280-26-029344-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-11-03 · JPMorgan Chase, eylül çeyreğinin SEC raporunu sundu
+3 Kasım’da kayda alınan 10-Q, 30 Eylül 2026’da biten çeyreği kapsıyor. Asıl dosya, finansal tabloları ve ekleri EDGAR üzerinden açıyor.
+Kaynak: https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/0001628280-26-069523-index.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

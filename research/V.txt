@@ -1,5 +1,5 @@
 Batrenda · V araştırma dosyası
-Oluşturulma: 2026-11-30T23:26:04+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-06-30 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 6.234.000.000 USD · https://www.sec.gov/Archives/edgar/data/14
 Net kâr: 5.119.000.000 USD · https://www.sec.gov/Archives/edgar/data/1403161/000140316126000045/0001403161-26-000045-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-11-05 · Visa, eylülde biten mali yılın raporunu yayımladı
+Visa’nın 10-K raporunda teknoloji varlıklarının brüt değeri 7,46 milyar dolar olarak yer aldı. Önceki mali yıl sonundaki değer 6,60 milyar dolardı.
+Kaynak: https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

@@ -142,8 +142,10 @@ function renderFeed() {
   const query = normalize(byId('feed-query').value.trim())
   const market = byId('feed-market').value
   const kind = byId('feed-kind').value
+  const watched = byId('feed-watched').checked
   const cards = allCards()
   const list = cards.filter(card =>
+    (!watched || state.watch.includes(card.symbol)) &&
     (!market || stocks[card.symbol]?.market === market) &&
     (!kind || card.kind === kind || (kind === 'filing' && card.kind === 'server')) &&
     (!query || normalize([card.symbol,stocks[card.symbol]?.name,card.title,card.summary].join(' ')).includes(query)))
@@ -179,6 +181,7 @@ byId('directory-more').addEventListener('click',() => {
   directoryExpanded = !directoryExpanded
   renderFeed()
 })
+byId('feed-watched').addEventListener('change',renderFeed)
 function demoResearchEvents() {
   const earlier = days => new Date(Date.now()-days*86400000).toISOString().slice(0,10)
   const samples = [
@@ -1177,17 +1180,92 @@ async function loadLinked({editor = true} = {}) {
   renderInboxOptions(selected)
   await Promise.all([loadRatingEditor(),loadMetrics()])
 }
-async function loadMetrics() {
-  const stats = await api('metrics')
-  const tiles = [['Davetini açan okur',stats.enrolled],['Son 7 gün aktif',stats.active_7],
-    ['Aktive olan okur',stats.activated],['4. hafta dönen / ölçülebilen',stats.returned_4w + ' / ' + stats.eligible_4w],
+const feedbackLabels = {sources:'Şirket açıklamaları ve raporlar',analysts:'Analist görüşleri',
+  bulletin:'Yapay zekâ bülteni',portfolio:'Sanal portföy'}
+function pilotTiles(stats) {
+  return [['Davetini açan okur',stats.enrolled],['Son 7 gün aktif',stats.active_7],
+    ['Aktive olan okur',stats.activated],['4. hafta kaynak açan / ölçülebilen',stats.returned_4w + ' / ' + stats.eligible_4w],
     ...stats.price_trials.map(trial => [trial.price + ' TL · ilgi / yanıt / gösterim',
-      trial.positive + ' / ' + trial.answered + ' / ' + trial.shown])]
-  byId('pilot-metrics').innerHTML = tiles.map(([label,value]) =>
-    '<li class="row"><span>' + label + '</span><strong>' + value + '</strong></li>').join('')
+      trial.positive + ' / ' + trial.answered + ' / ' + trial.shown]),
+    ...stats.feedback.map(row => [feedbackLabels[row.priority] + ' · tekrar kullanır / yanıt',
+      row.use_again + ' / ' + row.answers])]
 }
+async function loadMetrics() {
+  const tiles = pilotTiles(await api('metrics'))
+  byId('pilot-metrics').innerHTML = tiles.map(([label,value]) =>
+    '<li class="row"><span>' + escape(label) + '</span><strong>' + escape(value) + '</strong></li>').join('')
+}
+byId('pilot-export').addEventListener('click',async event => {
+  const button = event.currentTarget
+  button.disabled = true
+  try {
+    const stats = await api('metrics')
+    const lines = ['Batrenda pilot ölçümleri',date.format(new Date()),'',
+      ...pilotTiles(stats).map(([label,value]) => label + '\t' + value)]
+    downloadText('Batrenda-pilot-ozeti.txt',lines.join('\n') + '\n','text/plain')
+    info('pilot-export-message','Özet indirildi.')
+  } catch(error) { info('pilot-export-message',error.message,true) }
+  finally { button.disabled = false }
+})
 byId('pilot-panel').addEventListener('toggle',() => {
   if (byId('pilot-panel').open) loadMetrics().catch(error => info('linked-message',error.message,true))
+})
+const lira = new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY'})
+async function loadPaidPilot() {
+  const {orders} = await api('paid-pilot')
+  const labels = {active:'Etkin',closed:'Erişim kapalı',expired:'Süresi doldu'}
+  byId('paid-pilot-orders').innerHTML = orders.length ? orders.map(order=>`<li>
+    <div class="row"><strong>${escape(order.reference)}</strong><span class="pill">${labels[order.status]}</span></div>
+    <p class="small">${escape(lira.format(order.amount_cents/100))} · ${order.allocated}/${order.seats} okur kodu ·
+    ${escape(date.format(new Date(order.access_until)))} tarihine kadar</p>
+    ${order.status === 'active' ? `<div class="meta">
+      <button type="button" class="secondary" data-paid-order="${order.id}" data-paid-action="invite" ${order.allocated >= order.seats ? 'disabled' : ''}>Okur kodu oluştur</button>
+      <button type="button" class="secondary" data-paid-order="${order.id}" data-paid-action="close">Pilot erişimini kapat</button>
+    </div>` : ''}</li>`).join('') : '<li class="small">Doğrulanmış ödeme kaydı yok.</li>'
+}
+byId('paid-pilot-admin').addEventListener('toggle',() => {
+  if (byId('paid-pilot-admin').open) loadPaidPilot().catch(error=>info('paid-pilot-status',error.message,true))
+  else {
+    byId('paid-invite-label').hidden = true
+    byId('paid-invite-code').value = ''
+  }
+})
+byId('paid-pilot-form').addEventListener('submit',async event => {
+  event.preventDefault()
+  const form = event.currentTarget
+  const button = form.querySelector('button')
+  button.disabled = true
+  try {
+    await api('paid-pilot',{reference:byId('paid-reference').value,amount:byId('paid-amount').value,
+      seats:Number(byId('paid-seats').value),days:Number(byId('paid-days').value),confirmed:byId('paid-confirmed').checked})
+    form.reset()
+    info('paid-pilot-status','Ödeme kaydı eklendi. Okur kodlarını oluşturabilirsin.')
+    await loadPaidPilot()
+  } catch(error) { info('paid-pilot-status',error.message,true) }
+  finally { button.disabled = false }
+})
+byId('paid-pilot-orders').addEventListener('click',async event => {
+  const button = event.target.closest('[data-paid-order]')
+  if (!button) return
+  const close = button.dataset.paidAction === 'close'
+  if (close && !window.confirm('Bu pilotun tüm okur erişimi kapatılsın mı?')) return
+  button.disabled = true
+  const code = byId('paid-invite-code')
+  byId('paid-invite-label').hidden = true
+  code.value = ''
+  try {
+    const result = await api(close ? 'paid-pilot-close' : 'paid-pilot-invite',{id:Number(button.dataset.paidOrder),confirmed:true})
+    if (close) info('paid-pilot-status','Pilot erişimi kapatıldı.')
+    else {
+      code.value = result.token
+      byId('paid-invite-label').hidden = false
+      code.focus()
+      code.select()
+      info('paid-pilot-status','Kodu ilgili okura güvenli bir kanaldan ilet.')
+    }
+    await loadPaidPilot()
+  } catch(error) { info('paid-pilot-status',error.message,true) }
+  finally { button.disabled = false }
 })
 async function linkedAction(action) {
   if (linkedBusy) return
@@ -1346,6 +1424,52 @@ function ratingFields() {
   }
 }
 byId('rating-license').addEventListener('change',ratingFields)
+const policyRights = {
+  allow_targets:'Hedef fiyat',allow_rationale:'Gerekçe',allow_digest:'İndirme',allow_aggregates:'Toplulaştırma'
+}
+async function loadPolicies() {
+  const {policies} = await api('rating-policies')
+  const status = {active:'Etkin',expired:'Süresi doldu',disabled:'Kapalı',scheduled:'Başlangıç bekliyor'}
+  byId('policy-list').innerHTML = policies.length ? policies.map(policy => {
+    const rights = Object.keys(policyRights).filter(key=>policy[key]).map(key=>policyRights[key])
+    return `<li><div class="row"><strong>${escape(policy.provider)}</strong><span class="pill">${status[policy.status]}</span></div>
+      <p class="small">${escape(policy.host)} · Bitiş ${escape(policy.valid_until.slice(0,10))}
+      ${policy.scope === 'fixture' ? ' · Sentetik' : ''}</p>
+      <p class="small">${escape(rights.join(' · ') || 'Temel görüş gösterimi')}<br>İzin referansı · ${escape(policy.evidence)}
+      ${policy.status === 'active' ? '<br>Yayında · ' + escape(policy.published_cards) + ' kart' : ''}</p>
+      ${policy.status === 'active' || policy.status === 'scheduled' ? `<button type="button" class="secondary"
+        data-disable-policy="${policy.id}" data-policy-name="${escape(policy.provider)}">İzni kapat</button>` : ''}</li>`
+  }).join('') : '<li class="small">Sağlayıcı izin kaydı yok.</li>'
+}
+byId('rating-policies').addEventListener('toggle',() => {
+  if (byId('rating-policies').open) loadPolicies().catch(error=>info('policy-message',error.message,true))
+})
+byId('policy-form').addEventListener('submit',async event => {
+  event.preventDefault()
+  const form = event.currentTarget
+  const button = form.querySelector('button')
+  button.disabled = true
+  try {
+    const body = Object.fromEntries(['provider','host','evidence','expires'].map(key=>[key,byId('policy-' + key).value]))
+    for (const key of [...Object.keys(policyRights),'confirmed']) body[key] = byId('policy-' + key).checked
+    await api('rating-policy',body)
+    form.reset()
+    info('policy-message','Sağlayıcı izni kaydedildi.')
+    await Promise.all([loadPolicies(),loadRatingEditor()])
+  } catch(error) { info('policy-message',error.message,true) }
+  finally { button.disabled = false }
+})
+byId('policy-list').addEventListener('click',async event => {
+  const button = event.target.closest('[data-disable-policy]')
+  if (!button || !window.confirm(button.dataset.policyName + ' izni kapatılsın mı? Okurlar bu kaynağın kartlarını artık göremez.')) return
+  button.disabled = true
+  try {
+    await api('rating-policy-disable',{id:Number(button.dataset.disablePolicy),confirmed:true})
+    info('policy-message','İzin kapatıldı. Kartlar okur akışından kaldırıldı.')
+    await Promise.all([loadPolicies(),loadLinked()])
+  } catch(error) { info('policy-message',error.message,true) }
+  finally { button.disabled = false }
+})
 async function loadRatingEditor() {
   const {licenses,items,supplier_inbox} = await api('rating-editor')
   byId('supplier-inbox').hidden = supplier_inbox === null
@@ -1452,7 +1576,11 @@ async function initialize() {
   document.querySelector('.nav [data-view="editor"]').hidden = session.role !== 'editor'
   byId('signout').hidden = !session.invite_mode
   byId('pair-panel').hidden = !session.invite_mode
-  byId('pricing-trial').hidden = !session.invite_mode || session.role !== 'reader'
+  byId('pricing-trial').hidden = !session.invite_mode || session.role !== 'reader' || Boolean(session.paid_until)
+  byId('paid-access').hidden = !session.paid_until
+  if (session.paid_until) byId('paid-access-until').textContent = date.format(new Date(session.paid_until)) + ' tarihine kadar etkin.'
+  byId('paid-pilot-admin').hidden = !session.invite_mode || session.role !== 'editor'
+  byId('pilot-feedback').hidden = !session.invite_mode || session.role !== 'reader'
   byId('legacy-editor').hidden = session.invite_mode
   byId('legacy-publications').hidden = session.invite_mode
   if (session.invite_mode) state = {...state,articles:[]}
@@ -1480,6 +1608,28 @@ function showPrice(offer) {
   byId('pricing-yes').setAttribute('aria-pressed',String(offer.answer === 1))
   byId('pricing-no').setAttribute('aria-pressed',String(offer.answer === 0))
 }
+const feedbackForm = byId('feedback-form')
+const feedbackButton = feedbackForm.querySelector('button')
+byId('pilot-feedback').addEventListener('toggle',async () => {
+  if (!byId('pilot-feedback').open || !feedbackButton.disabled) return
+  try {
+    const {answer} = await api('pilot-feedback',{})
+    if (answer) {
+      byId('feedback-again').value = answer.use_again ? 'yes' : 'no'
+      byId('feedback-priority').value = answer.priority
+    }
+    feedbackButton.disabled = false
+  } catch(error) { info('feedback-message',error.message,true) }
+})
+feedbackForm.addEventListener('submit',async event => {
+  event.preventDefault()
+  feedbackButton.disabled = true
+  try {
+    await api('pilot-feedback',{use_again:byId('feedback-again').value === 'yes',priority:byId('feedback-priority').value})
+    info('feedback-message','Yanıtın kaydedildi.')
+  } catch(error) { info('feedback-message',error.message,true) }
+  finally { feedbackButton.disabled = false }
+})
 byId('pricing-trial').addEventListener('toggle',async () => {
   if (!byId('pricing-trial').open) return
   try { showPrice(await api('price',{})) }

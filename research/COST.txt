@@ -1,5 +1,5 @@
 Batrenda · COST araştırma dosyası
-Oluşturulma: 2026-11-30T23:26:04+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-05-10 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 2.196.000.000 USD · https://www.sec.gov/Archives/edgar/data/90
 Net kâr: 1.798.000.000 USD · https://www.sec.gov/Archives/edgar/data/909832/000090983225000169/0000909832-25-000169-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-11-10 · Costco, hisse başına 30 dolar özel nakit temettü açıkladı
+Costco’nun 8-K bildirimine göre hak sahipliği için kayıt tarihi 24 Kasım, açıklanan ödeme tarihi 4 Aralık 2026.
+Kaynak: https://www.sec.gov/Archives/edgar/data/909832/000090983226000134/cost-20261107.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.

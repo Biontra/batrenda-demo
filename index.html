@@ -69,6 +69,7 @@
 <div class="controls">
 <label>Piyasa<select id="feed-market"><option value="">Tümü</option><option>BIST</option><option>ABD</option></select></label>
 <label>İçerik<select id="feed-kind"><option value="">Tümü</option><option value="filing">Şirket açıklamaları</option><option value="rating">Analist görüşleri</option><option value="demo">Örnek analist görüşü</option><option value="local">Yerel editör kartı</option></select></label>
+<label class="feed-watch-filter"><input id="feed-watched" type="checkbox"> Takip ettiklerim</label>
 </div>
 <p id="feed-count" class="small" role="status"></p>
 <div id="feed-list" class="stack"></div>
@@ -163,6 +164,21 @@
 <ul id="notices" class="plain"></ul>
 </section>
 <div id="watch-feed" class="stack"></div></div><aside class="aside">
+<section class="panel" id="paid-access" hidden><h2>Kurumsal pilot erişimi</h2><p id="paid-access-until" class="small"></p></section>
+<details id="pilot-feedback" class="panel" hidden>
+<summary>Pilot geri bildirimi</summary>
+<p class="small">Yanıtların pilot değerlendirmesinde toplu olarak kullanılır.</p>
+<form id="feedback-form" class="form">
+<label>Batrenda’yı tekrar kullanır mısın?<select id="feedback-again" required>
+<option value="">Seç</option><option value="yes">Evet</option><option value="no">Hayır</option></select></label>
+<label>En çok hangi bölüm işine yaradı?<select id="feedback-priority" required>
+<option value="">Seç</option><option value="sources">Şirket açıklamaları ve raporlar</option>
+<option value="analysts">Analist görüşleri</option><option value="bulletin">Yapay zekâ bülteni</option>
+<option value="portfolio">Sanal portföy</option></select></label>
+<button class="secondary" disabled>Yanıtı kaydet</button>
+<p id="feedback-message" class="message" role="status"></p>
+</form>
+</details>
 <details id="pricing-trial" class="panel" hidden>
 <summary>Ücretli paket fikri</summary>
 <p id="pricing-prompt" class="small"></p>
@@ -273,6 +289,23 @@
 <details id="pilot-panel" class="panel"><summary>Pilot ölçümleri</summary>
 <p class="small">Davetli okurlardan gelen günlük toplamlar. Editör denemeleri dahil edilmez.</p>
 <ul id="pilot-metrics" class="plain"></ul>
+<button class="secondary" id="pilot-export" type="button">Pilot özetini indir</button>
+<p id="pilot-export-message" class="small" role="status"></p>
+</details>
+<details id="paid-pilot-admin" class="panel" hidden>
+<summary>Ücretli kurumsal pilot</summary>
+<ul id="paid-pilot-orders" class="plain"></ul>
+<label id="paid-invite-label" hidden>Tek kullanımlık okur kodu<input id="paid-invite-code" readonly></label>
+<form id="paid-pilot-form" class="form">
+<h3>Alınan ödemeyi kaydet</h3>
+<div class="grid2"><label>Ödeme referansı<input id="paid-reference" maxlength="64" required></label>
+<label>Alınan tutar (TL)<input id="paid-amount" maxlength="22" inputmode="decimal" required></label></div>
+<div class="grid2"><label>Okur sayısı<input id="paid-seats" type="number" min="1" max="50" value="10" required></label>
+<label>Erişim süresi (gün)<input id="paid-days" type="number" min="1" max="30" value="28" required></label></div>
+<label class="policy-confirm"><input type="checkbox" id="paid-confirmed" required> Ödemenin alındığını doğruladım.</label>
+<button class="secondary">Ödemeyi kaydet</button>
+</form>
+<p class="message" id="paid-pilot-status" role="status"></p>
 </details>
 <section class="panel form" aria-labelledby="source-heading">
 <h2 id="source-heading">Resmî kaynak kuyruğu</h2>
@@ -325,6 +358,26 @@
 </form></details>
 <details class="panel"><summary>Analist görüşü ve hedef fiyat</summary>
 <p id="rating-policy-message" class="small"></p>
+<details class="policy-panel" id="rating-policies">
+<summary>Sağlayıcı izinleri</summary>
+<ul id="policy-list" class="plain"></ul>
+<form class="form" id="policy-form">
+<h3>Yeni izin kaydı</h3>
+<div class="grid2"><label>Sağlayıcı adı<input id="policy-provider" maxlength="100" required></label>
+<label>Kaynak alan adı<input id="policy-host" placeholder="arastirma.example.com" maxlength="253" required></label></div>
+<div class="grid2"><label>Yazılı izin referansı<input id="policy-evidence" maxlength="300" required></label>
+<label>İznin sona erdiği tarih<input id="policy-expires" type="date" required></label></div>
+<fieldset class="policy-rights"><legend>İznin kapsadığı kullanımlar</legend>
+<label><input type="checkbox" id="policy-allow_targets"> Hedef fiyat</label>
+<label><input type="checkbox" id="policy-allow_rationale"> Analist gerekçesi</label>
+<label><input type="checkbox" id="policy-allow_digest"> İndirilebilir araştırma dosyası</label>
+<label><input type="checkbox" id="policy-allow_aggregates"> Kurum hedeflerini toplulaştırma</label>
+</fieldset>
+<label class="policy-confirm"><input type="checkbox" id="policy-confirmed" required> Yazılı gösterim iznini doğruladım.</label>
+<button class="secondary">İzin kaydını ekle</button>
+</form>
+<p class="message" role="status" id="policy-message"></p>
+</details>
 <details id="supplier-inbox" hidden><summary>Otomatik sağlayıcı aktarımları</summary>
 <ul id="supplier-batches" class="plain"></ul></details>
 <form id="rating-form" class="form" hidden>

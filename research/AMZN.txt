@@ -1,5 +1,5 @@
 Batrenda · AMZN araştırma dosyası
-Oluşturulma: 2026-11-30T23:26:04+00:00
+Oluşturulma: 2026-12-01T07:03:26+00:00
 
 Son kaynaklı çeyrek
 2026-09-30 · SEC XBRL · USD
@@ -40,7 +40,9 @@ Faaliyet kârı: 18.405.000.000 USD · https://www.sec.gov/Archives/edgar/data/1
 Net kâr: 17.127.000.000 USD · https://www.sec.gov/Archives/edgar/data/1018724/000101872426000014/0001018724-26-000014-index.htm
 
 Şirket açıklamaları
-Yayımlanmış şirket açıklaması yok.
+2026-10-30 · Amazon, AWS’nin çeyreklik satışını 46 milyar dolara yakın açıkladı
+Amazon’un 10-Q raporunda AWS net satışı 46,0 milyar dolar, geçen yılın aynı çeyreğinde 33,0 milyar dolar. AWS faaliyet kârı 17,8 milyar dolara ulaştı.
+Kaynak: https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm
 
 Dosya paylaşım izni bulunan analist görüşleri
 Bu dosyaya eklenebilen kurum görüşü yok.
