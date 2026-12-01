@@ -2,6 +2,12 @@
 const byId = id => document.getElementById(id)
 const stockList = window.batrendaCompanies
 const stocks = Object.fromEntries(stockList.map(stock => [stock.symbol,stock]))
+const fundList = window.batrendaFunds.map(fund => ({...fund,market:'Fon'}))
+const funds = Object.fromEntries(fundList.map(fund => [fund.symbol,fund]))
+const instrumentList = [...stockList,...fundList]
+const instruments = {...stocks,...funds}
+const instrumentRoute = (symbol,section = '') => Object.hasOwn(funds,symbol) ? 'fon/' + symbol :
+  'hisse/' + symbol + (section ? '/' + section : '')
 const sourceCards = [
   {id:'nvda-fy27q3',kind:'filing',symbol:'NVDA',date:'2026-11-17',source:'NVIDIA Newsroom',
    url:'https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-third-quarter-fiscal-2027/',
@@ -182,15 +188,15 @@ function renderFeed() {
   renderDiscovery(query,market)
 }
 function renderDiscovery(query,market) {
-  const companies = stockList.filter(stock =>
+  const companies = instrumentList.filter(stock =>
     (!market || stock.market === market) && normalize(stock.symbol + ' ' + stock.name).includes(query))
   const toggle = byId('directory-more')
   toggle.hidden = Boolean(query) || companies.length <= 6
-  toggle.textContent = directoryExpanded ? 'Daha az şirket göster' : 'Tüm ' + companies.length + ' şirketi göster'
+  toggle.textContent = directoryExpanded ? 'Daha az göster' : 'Tüm ' + companies.length + ' varlığı göster'
   toggle.setAttribute('aria-expanded',String(directoryExpanded))
   const listed = query || directoryExpanded ? companies : companies.slice(0,6)
   byId('discovery-companies').innerHTML = listed.map(stock =>
-    `<li><a href="#hisse/${stock.symbol}" data-stock="${stock.symbol}">
+    `<li><a href="#${instrumentRoute(stock.symbol)}" data-stock="${stock.symbol}">
       <span class="discovery-ticker">${escape(stock.symbol)}</span><span class="discovery-market">${escape(stock.market)}</span>
       <span class="discovery-name">${escape(stock.name)}</span></a></li>`).join('')
   byId('discovery-empty').hidden = companies.length > 0
@@ -306,15 +312,15 @@ byId('stock-research').addEventListener('click',() => {
   heading.focus()
 })
 function renderWatch() {
-  const watched = state.watch.filter(symbol => stocks[symbol])
+  const watched = state.watch.filter(symbol => Object.hasOwn(instruments,symbol))
   const deskLink = byId('watch-desk-link')
   deskLink.dataset.stock = watched[0] || byId('chart-nav').dataset.stock
-  deskLink.href = '#hisse/' + deskLink.dataset.stock
+  deskLink.href = '#' + instrumentRoute(deskLink.dataset.stock)
   byId('watch-list').innerHTML = watched.length ? watched.map(symbol =>
-    `<li class="row"><span><a class="symbol-link" data-stock="${symbol}" href="#hisse/${symbol}">${symbol}</a> · ${stocks[symbol].name}</span><button class="secondary" data-watch="${symbol}">Çıkar</button></li>`).join('') : '<li class="small">Takip listesi boş.</li>'
+    `<li class="row"><span><a class="symbol-link" data-stock="${symbol}" href="#${instrumentRoute(symbol)}">${symbol}</a> · ${escape(instruments[symbol].name)}</span><button class="secondary" data-watch="${symbol}">Çıkar</button></li>`).join('') : '<li class="small">Takip listesi boş.</li>'
   byId('watch-feed').innerHTML = cardsHtml(allCards().filter(card => watched.includes(card.symbol)),'Takip ettiğin hisseler için henüz kart yok.')
-  const addable = stockList.filter(stock => !watched.includes(stock.symbol))
-  byId('watch-symbol').innerHTML = addable.map(stock => `<option>${stock.symbol}</option>`).join('')
+  const addable = instrumentList.filter(stock => !watched.includes(stock.symbol))
+  byId('watch-symbol').innerHTML = addable.map(stock => `<option value="${stock.symbol}">${stock.symbol} · ${escape(stock.name)}</option>`).join('')
   byId('watch-form').querySelector('button').disabled = !addable.length
   renderDigest()
   renderNotices()
@@ -401,41 +407,56 @@ function render() {
 }
 function renderStock() {
   if (!currentStock) return
-  const stock = stocks[currentStock]
+  const stock = instruments[currentStock]
+  const fund = funds[currentStock]
   const holding = profile?.holdings[currentStock]
   const followed = state.watch.includes(currentStock)
   byId('stock-market').textContent = stock.market + ' · ' + stock.symbol
   byId('stock-name').textContent = stock.name
-  byId('chart-nav').dataset.stock = currentStock
+  if (!fund) byId('chart-nav').dataset.stock = currentStock
   byId('stock-switch').value = currentStock
   renderStockWatchlist()
-  byId('stock-brief').href = './research/' + encodeURIComponent(stock.symbol) + '.txt'
-  const cards = allCards().filter(card => card.symbol === currentStock)
-  renderStockFeed(cards)
   byId('stock-watch').textContent = followed ? 'Takipten çıkar' : 'Takibe ekle'
   byId('stock-watch').dataset.watch = currentStock
   byId('stock-watch').className = followed ? 'secondary' : 'primary'
+  for (const id of ['stock-brief','stock-compare','stock-research']) byId(id).hidden = Boolean(fund)
+  document.querySelector('.stock-tabs').hidden = Boolean(fund)
+  byId('fund-detail').hidden = !fund
+  byId('fund-sources').hidden = !fund
+  if (fund) {
+    for (const key of ['category','manager','risk','strategy']) byId('fund-' + key).textContent = fund[key]
+    byId('fund-kap-detail').href = 'https://www.kap.org.tr/tr/fon-bilgileri/genel/' + fund.kapSlug
+    byId('fund-kap-overview').href = 'https://www.kap.org.tr/tr/fon-bilgileri/ozet/' + fund.kapSlug
+    return
+  }
+  byId('stock-brief').href = './research/' + encodeURIComponent(stock.symbol) + '.txt'
+  renderStockFeed()
   byId('stock-position').hidden = !holding
   if (holding) byId('stock-holding').textContent =
     quantity(holding.micro) + ' sanal pay · Ortalama ' + displayMoney(holding.cost * 1000000 / holding.micro)
 }
 function renderStockWatchlist() {
   if (!currentStock) return
-  const watched = state.watch.filter(symbol => stocks[symbol])
+  const watched = state.watch.filter(symbol => Object.hasOwn(instruments,symbol))
   const reports = new Map(marketReports?.map(row => [row.stock.symbol,row.document]))
   byId('stock-quick-list').innerHTML = watched.length ? watched.map(symbol => {
+    const instrument = instruments[symbol]
+    const selected = symbol === currentStock ? ' aria-current="page"' : ''
+    const fund = funds[symbol]
     const report = reports.get(symbol)
     const change = report?.items?.find(item => item.key === 'net')?.change_percent
     const comparable = Number.isFinite(change)
     const tone = comparable && change !== 0 ? (change > 0 ? 'up' : 'down') : 'flat'
     const label = comparable ? 'Yıllık net kâr değişimi, ' + report.period_end : 'Karşılaştırılabilir net kâr değişimi yok'
-    return `<li><a href="#hisse/${symbol}" data-stock="${symbol}"${symbol === currentStock ? ' aria-current="page"' : ''}>
-      <span class="watch-instrument"><strong>${symbol}</strong><small>${escape(stocks[symbol].name)}</small></span>
-      <span class="watch-change ${tone}" title="${escape(label)}"><span class="sr-only">${escape(label)} </span>
-      ${comparable ? escape(pct.format(change)) + '%' : '—'}</span></a></li>`
+    return `<li><a href="#${instrumentRoute(symbol)}" data-stock="${symbol}"${selected}>
+      <span class="watch-instrument"><strong>${symbol}</strong><small>${escape(instrument.name)}</small></span>
+      <span class="watch-change ${tone}" title="${escape(fund ? 'KAP risk değeri' : label)}">
+      ${fund ? escape(fund.risk) + '<small>Risk</small>' : `
+      <span class="sr-only">${escape(label)} </span>${comparable ? escape(pct.format(change)) + '%' : '—'}<small>Net kâr</small>`}</span></a></li>`
   }).join('') : '<li class="small">Takip listesi boş.</li>'
 }
-function renderStockFeed(cards = allCards().filter(card => card.symbol === currentStock)) {
+function renderStockFeed() {
+  const cards = allCards().filter(card => card.symbol === currentStock)
   const query = normalize(byId('stock-query').value.trim())
   const matches = cards.filter(card => !query ||
     normalize([card.title,card.summary,card.source,card.context].join(' ')).includes(query))
@@ -458,8 +479,9 @@ const wideStockDesk = matchMedia('(min-width: 1450px)')
 let stockDisclosuresOpen = false
 function showStockTab(disclosures) {
   stockDisclosuresOpen = disclosures
-  byId('stock-financial').hidden = !wideStockDesk.matches && disclosures
-  byId('stock-disclosures').hidden = !wideStockDesk.matches && !disclosures
+  const fund = Object.hasOwn(funds,currentStock)
+  byId('stock-financial').hidden = fund || (!wideStockDesk.matches && disclosures)
+  byId('stock-disclosures').hidden = fund || (!wideStockDesk.matches && !disclosures)
   for (const tab of stockTabs) tab.setAttribute('aria-pressed',String(
     (tab.dataset.stockSection === 'disclosures') === disclosures))
   if (!byId('stock-financial').hidden) drawTrend()
@@ -475,10 +497,10 @@ for (const tab of stockTabs) tab.addEventListener('click',() => {
   if (location.hash !== route) history.pushState(null,'',route)
   window.scrollTo(0,0)
 })
-byId('stock-switch').innerHTML = stockList.map(stock =>
+byId('stock-switch').innerHTML = instrumentList.map(stock =>
   `<option value="${stock.symbol}">${stock.symbol} · ${escape(stock.name)}</option>`).join('')
 byId('stock-switch').addEventListener('change',event =>
-  selectView('hisse/' + event.currentTarget.value + (stockDisclosuresOpen ? '/aciklamalar' : '')))
+  selectView(instrumentRoute(event.currentTarget.value,stockDisclosuresOpen ? 'aciklamalar' : '')))
 const compactMoney = new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:2})
 const pct = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1,signDisplay:'exceptZero'})
 function renderScreener() {
@@ -1013,10 +1035,13 @@ function focusStockCard() {
 }
 function selectView(route, replace = false) {
   const [target, symbol, card, reportDate] = route.split('/')
-  const view = target === 'editor' && session?.role !== 'editor' ? 'arastirma' : target
+  const fundView = target === 'fon'
+  const view = fundView ? 'hisse' : target === 'editor' && session?.role !== 'editor' ? 'arastirma' : target
   const explicitPair = view === 'karsilastir' && Object.hasOwn(stocks,symbol) && Object.hasOwn(stocks,card)
   route = view === 'hisse' || explicitPair || (view === 'analiz' && symbol === 'ornek') ? route : view
-  if (!['arastirma','bulten','tarama','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) || (view === 'hisse' && !Object.hasOwn(stocks,symbol))) return
+  if (!['arastirma','bulten','tarama','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) ||
+      (view === 'hisse' && !Object.hasOwn(fundView ? funds : stocks,symbol))) return
+  if (fundView) route = instrumentRoute(symbol)
   const nextStock = view === 'hisse' ? symbol : null
   if (currentStock !== nextStock) {
     clearStockFilters()
@@ -1024,18 +1049,19 @@ function selectView(route, replace = false) {
     byId('trend-metric').value = ''
   } else if (card) clearStockFilters()
   currentStock = nextStock
-  pendingStockCard = currentStock && /^(?:server|analyst)-[0-9]+$/.test(card || '') ? card : null
-  if (currentStock) showStockTab(Boolean(pendingStockCard || card === 'aciklamalar'))
+  pendingStockCard = currentStock && !fundView && /^(?:server|analyst)-[0-9]+$/.test(card || '') ? card : null
+  if (currentStock) showStockTab(!fundView && Boolean(pendingStockCard || card === 'aciklamalar'))
   document.body.dataset.appPage = view
   document.querySelectorAll('.view').forEach(section => { section.hidden = section.id !== view })
   document.querySelectorAll('.nav button').forEach(button => {
-    if (button.dataset.view === view || (view === 'hisse' && button.id === 'chart-nav')) button.setAttribute('aria-current','page')
+    if (button.dataset.view === (fundView ? 'takip' : view) ||
+        (!fundView && view === 'hisse' && button.id === 'chart-nav')) button.setAttribute('aria-current','page')
     else button.removeAttribute('aria-current')
   })
   byId('more-nav').toggleAttribute('data-active',Boolean(byId('more-nav').querySelector('[aria-current="page"]')))
   byId('more-nav').open = false
   if (location.hash !== '#' + route) {
-    if (replace || view !== target) history.replaceState(null,'','#' + route)
+    if (replace || (!fundView && view !== target)) history.replaceState(null,'','#' + route)
     else history.pushState(null,'','#' + route)
   }
   renderStock()
@@ -1054,14 +1080,14 @@ function selectView(route, replace = false) {
     compareStocks(explicitPair ? reportDate : byId('compare-period').value)
   }
   if (currentStock) {
-    loadFinancial(currentStock)
+    if (!fundView) loadFinancial(currentStock)
     if (!marketReports || marketReports.every(row => row.failed)) loadMarketReports()
   }
   window.scrollTo(0,0)
   focusStockCard()
 }
 async function changeWatch(symbol, toggle) {
-  if (!stocks[symbol] || !profile || profileBusy) return
+  if (!Object.hasOwn(instruments,symbol) || !profile || profileBusy) return
   profileBusy = true
   try {
     applyProfile(await api('watch',{symbol,enabled:!toggle || !profile.watch.includes(symbol)}))
@@ -1156,7 +1182,7 @@ document.addEventListener('click',event => {
     const card = item.dataset.stockCard ||
       (stockDisclosuresOpen && item.closest('.stock-watchlist') ? 'aciklamalar' : '')
     if (!card) byId('stock-name').setAttribute('tabindex','-1')
-    selectView('hisse/' + item.dataset.stock + (card ? '/' + card : ''))
+    selectView(instrumentRoute(item.dataset.stock,card))
     if (!card || card === 'aciklamalar' || pendingStockCard) {
       byId('stock-name').setAttribute('tabindex','-1')
       byId('stock-name').focus()

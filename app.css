@@ -173,10 +173,17 @@ input[type=checkbox]{width:auto;min-height:auto}
 .watch-instrument{display:grid;min-width:0}
 .watch-instrument strong{font:700 .87rem ui-monospace,monospace}
 .watch-instrument small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:.77rem}
-.watch-change{flex:none;white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums;font-weight:700}
+.watch-change{display:grid;justify-items:end;flex:none;white-space:nowrap;font-size:.82rem;font-variant-numeric:tabular-nums;font-weight:700}
+.watch-change small{color:var(--muted);font-size:.71rem;font-weight:500}
 .watch-change.up{color:#205738}
 .watch-change.down{color:#823b2c}
 .watch-change.flat{color:var(--muted)}
+.fund-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:13px;padding:13px 0;margin:13px 0 17px;border-block:1px solid var(--line)}
+.fund-facts dt{color:var(--muted);font-size:.8rem}
+.fund-facts dd{margin:1px 0 0;font-weight:700}
+#fund-detail h3{margin-bottom:3px}
+#fund-sources{grid-column:2}
+@media(min-width:1450px){#fund-sources{grid-column:auto}}
 @media(min-width:861px){
   .stock-watchlist{position:sticky;top:calc(var(--nav-clearance) + 12px);max-height:calc(100dvh - var(--nav-clearance) - 28px);overflow:auto}
 }
@@ -252,6 +259,7 @@ input[type=checkbox]{width:auto;min-height:auto}
 @media(max-width:860px){
   .stock-desk{grid-template-columns:minmax(0,1fr)}
   .stock-watchlist{order:1}
+  #fund-sources{grid-column:auto}
 }
 @media(max-width:580px){
   #trend-chart{height:196px}

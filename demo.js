@@ -2,6 +2,7 @@
 (() => {
   const key = 'batrenda-public-demo-v1'
   const symbols = new Set(window.batrendaCompanies.map(company => company.symbol))
+  const watchSymbols = new Set([...symbols,...window.batrendaFunds.map(fund => fund.symbol)])
   const bist = new Set(window.batrendaCompanies.filter(company => company.currency === 'TL').map(company => company.symbol))
   const fresh = () => ({
     watch:['NVDA','TUPRS'],trades:[],cash:8000,realized:0,holdings:{},revision:0
@@ -107,12 +108,13 @@
     }
     const profile = read()
     if (path === 'profile') return snapshot(profile)
-    if (!symbols.has(body?.symbol)) throw new Error('Bu işlem paylaşım demosunda kullanılamıyor.')
     if (path === 'watch') {
+      if (!watchSymbols.has(body?.symbol) || typeof body.enabled !== 'boolean') throw new Error('Geçersiz takip seçimi.')
       profile.watch = profile.watch.filter(item => item !== body.symbol)
       if (body.enabled) profile.watch.push(body.symbol)
       return save(profile)
     }
+    if (!symbols.has(body?.symbol)) throw new Error('Bu işlem paylaşım demosunda kullanılamıyor.')
     if (path === 'trade') return transact(profile,body)
     if (path === 'mark') {
       const holding = profile.holdings[body.symbol]

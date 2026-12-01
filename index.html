@@ -7,7 +7,7 @@
 <meta property="og:title" content="Batrenda — Hisse araştırma demosu">
 <meta name="description" content="BIST ve ABD hisselerini, şirket raporlarını ve örnek analist görüşlerini incele.">
 <meta name="theme-color" content="#122321">
-<link rel="stylesheet" href="./app.css?v=36bb713bd9">
+<link rel="stylesheet" href="./app.css?v=59250683a6">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -34,7 +34,7 @@
 </nav><span class="environment">Paylaşım demosu</span>
 <div class="app-toolbar" hidden>
 <div class="wrap">
-<button id="app-search" class="app-search" type="button" aria-label="Hisse ara"><span class="icon-search" aria-hidden="true"></span><span>Hisse ara</span><kbd>/</kbd></button>
+<button id="app-search" class="app-search" type="button" aria-label="Hisse veya fon ara"><span class="icon-search" aria-hidden="true"></span><span>Varlık ara</span><kbd>/</kbd></button>
 </div>
 </div>
 </div></header>
@@ -51,14 +51,14 @@
 <section id="arastirma" class="view">
 <div class="discovery-heading">
 <h1>Piyasa akışı</h1>
-<label class="discovery-search"><span class="sr-only">Şirket veya başlık ara</span><span class="icon-search" aria-hidden="true"></span>
-<input id="feed-query" type="search" placeholder="Şirket, sembol veya haber ara" autocomplete="off" aria-controls="discovery-companies feed-list"></label>
+<label class="discovery-search"><span class="sr-only">Şirket, fon veya başlık ara</span><span class="icon-search" aria-hidden="true"></span>
+<input id="feed-query" type="search" placeholder="Şirket, fon veya haber ara" autocomplete="off" aria-controls="discovery-companies feed-list"></label>
 </div>
 <div class="discovery-workspace">
 <aside class="discovery-directory" aria-labelledby="discovery-directory-title">
-<h2 id="discovery-directory-title">Şirketler</h2>
+<h2 id="discovery-directory-title">Hisseler ve fonlar</h2>
 <ul class="discovery-companies" id="discovery-companies"></ul>
-<p id="discovery-empty" class="small" hidden>Bu aramaya uyan şirket yok.</p>
+<p id="discovery-empty" class="small" hidden>Bu aramaya uyan hisse veya fon yok.</p>
 <button class="quiet-button directory-more" id="directory-more" type="button" aria-expanded="false" aria-controls="discovery-companies" hidden></button>
 <details class="discovery-sources" hidden><summary>Kaynakların güncelliği</summary><p id="source-freshness" class="small">Kaynak bilgileri yükleniyor…</p></details>
 </aside>
@@ -191,7 +191,7 @@
 <div class="panel"><h2>Takip özeti</h2>
 <label>Dönem<select id="digest-days"><option value="7">Son 7 gün</option><option value="30" selected>Son 30 gün</option><option value="90">Son 90 gün</option></select></label>
 <p id="digest-count" class="small"></p><button id="digest-save" class="secondary" type="button">Özeti indir</button></div>
-<div class="panel"><h2>Hisse ekle</h2><form id="watch-form" class="form"><label>Sembol<select id="watch-symbol" required></select></label><button class="primary">Takibe ekle</button></form><ul id="watch-list" class="plain"></ul></div>
+<div class="panel"><h2>Hisse veya fon ekle</h2><form id="watch-form" class="form"><label>Sembol<select id="watch-symbol" required></select></label><button class="primary">Takibe ekle</button></form><ul id="watch-list" class="plain"></ul></div>
 </aside></div>
 </section>
 <section id="hisse" class="view" hidden>
@@ -211,8 +211,8 @@
 <div class="stock-desk">
 <aside class="stock-watchlist" aria-labelledby="stock-watchlist-title">
 <div class="row"><h2 id="stock-watchlist-title">Takip listem</h2><a class="quiet-button" href="#takip" data-view="takip">Yönet</a></div>
-<label>Hisse değiştir<select id="stock-switch"></select></label>
-<div class="watchlist-columns" aria-hidden="true"><span>Hisse</span><span>Net kâr · yıllık</span></div>
+<label>Hisse veya fon seç<select id="stock-switch"></select></label>
+<div class="watchlist-columns" aria-hidden="true"><span>Varlık</span><span>Gösterge</span></div>
 <ul id="stock-quick-list" class="plain"></ul>
 </aside>
 <div id="stock-financial" class="stock-content stock-main" aria-labelledby="financial-heading">
@@ -259,6 +259,22 @@
 <p id="stock-results" class="sr-only" role="status"></p>
 <div id="stock-feed" class="editorial-list"></div>
 </section>
+<section id="fund-detail" class="stock-content stock-main" aria-labelledby="fund-detail-title" hidden>
+<h2 id="fund-detail-title">Fon bilgileri</h2>
+<dl class="fund-facts">
+<div><dt>Fon türü</dt><dd id="fund-category"></dd></div>
+<div><dt>Portföy yöneticisi</dt><dd id="fund-manager"></dd></div>
+<div><dt>KAP risk değeri</dt><dd id="fund-risk"></dd></div>
+</dl>
+<h3>Yatırım stratejisi</h3>
+<p id="fund-strategy"></p>
+<p class="small">Bu ekranda fonun KAP bilgileri gösteriliyor. Fiyat ve getiri serisi henüz bağlı değil.</p>
+</section>
+<aside id="fund-sources" class="stock-content stock-main" aria-labelledby="fund-sources-title" hidden>
+<h2 id="fund-sources-title">KAP belgeleri</h2>
+<ul class="plain"><li><a id="fund-kap-detail" data-track-source target="_blank" rel="noopener noreferrer">Genel bilgiler ve risk ↗</a></li>
+<li><a id="fund-kap-overview" data-track-source target="_blank" rel="noopener noreferrer">Bildirimler ve yatırımcı belgeleri ↗</a></li></ul>
+</aside>
 </div>
 </section>
 <section id="portfoy" class="view" hidden>
@@ -457,8 +473,8 @@
 <p>Canlı fiyat ve lisanslı analist akışı bağlı değil. Örnek analist görüşleri kurgudur. Sanal işlemler gerçek emir oluşturmaz. Raporlar demo için alınmış bir anlık görüntüdür. Takip ve sanal işlemlerin bu tarayıcıda kalır.</p>
 </details><p id="storage-message" class="small" role="status"></p></div></footer>
 <script src="./research.js" defer></script>
-<script src="./companies.js" defer></script>
-<script src="./demo.js?v=cd9b464cdc" defer></script>
-<script src="./app.js?v=b0605e599d" defer></script>
+<script src="./companies.js?v=346564f15a" defer></script>
+<script src="./demo.js?v=2c52c496c4" defer></script>
+<script src="./app.js?v=50557be4a6" defer></script>
 </body>
 </html>
