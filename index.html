@@ -7,7 +7,7 @@
 <meta property="og:title" content="Batrenda — Hisse araştırma demosu">
 <meta name="description" content="BIST ve ABD hisselerini, şirket raporlarını ve örnek analist görüşlerini incele.">
 <meta name="theme-color" content="#122f2a">
-<link rel="stylesheet" href="./app.css">
+<link rel="stylesheet" href="./app.css?v=0f400f931b">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -17,12 +17,19 @@
 <a class="brand" href="#arastirma" data-view="arastirma">Batrenda<strong>.</strong></a>
 <nav class="nav" aria-label="Ana menü" hidden>
 <button data-view="arastirma" aria-current="page">Araştırma</button>
-<button data-view="tarama">Şirket tarama</button>
-<button data-view="analiz">Analist masası</button>
-<button data-view="karsilastir">Karşılaştır</button>
+<button data-view="tarama">Tarama</button>
+<button data-view="analiz">Analistler</button>
 <button data-view="takip" aria-label="Takip">Takip <span id="notice-badge" class="pill" hidden aria-hidden="true"></span></button>
 <button data-view="portfoy">Portföy</button>
-<button data-view="editor">Editör</button><button id="signout" type="button" hidden>Çıkış</button>
+<details id="more-nav" class="more-nav">
+<summary>Diğer</summary>
+<div class="more-nav-links">
+<button data-view="karsilastir">Karşılaştır</button>
+<button data-view="bulten">Çeyrek bülteni</button>
+<button data-view="editor">Editör</button>
+<button id="signout" type="button" hidden>Çıkış</button>
+</div>
+</details>
 </nav><span class="environment">Paylaşım demosu</span>
 </div></header>
 <main id="entrance" class="wrap">
@@ -36,53 +43,34 @@
 </main>
 <main id="workspace" class="wrap" hidden>
 <section id="arastirma" class="view">
-<div class="discovery-hero">
-<div class="discovery-intro">
-<p class="kicker">BIST &amp; ABD</p>
-<h1>Hisse araştırması</h1>
-<p class="copy">Şirket açıklamalarını, finansal sonuçları ve analist görüşlerini kaynağından incele.</p>
-<label>Şirket veya başlık ara<input id="feed-query" type="search" placeholder="Ör. NVDA veya Tüpraş" autocomplete="off" aria-controls="discovery-companies feed-list"></label>
+<div class="discovery-heading">
+<h1>Şirket araştırması</h1>
+<label for="feed-query">Şirket veya başlık ara
+<input id="feed-query" type="search" placeholder="Sembol, şirket veya başlık" autocomplete="off" aria-controls="discovery-companies feed-list"></label>
 </div>
-<article id="discovery-lead" class="discovery-lead" hidden aria-labelledby="discovery-headline">
-<p class="kicker">Son şirket açıklaması</p>
-<p id="discovery-lead-meta"></p>
-<h2 id="discovery-headline"></h2>
-<div class="discovery-links">
-<a id="discovery-lead-stock" class="secondary">Şirketi incele <span aria-hidden="true">→</span></a>
-<a id="discovery-lead-source" data-track-source target="_blank" rel="noopener noreferrer">Kaynağı aç <span aria-hidden="true">↗</span></a>
-</div>
-</article>
-</div>
-<section class="discovery-directory" aria-labelledby="discovery-directory-title">
-<div class="row discovery-directory-heading"><h2 id="discovery-directory-title">Şirketler</h2>
-<div class="directory-links">
-<a class="small" href="#bulten" data-view="bulten">Yapay zekâ bülteni →</a>
-<a class="small" href="#tarama" data-view="tarama">Şirketleri tara →</a>
-<a class="small" href="#karsilastir/TUPRS/THYAO" data-view="karsilastir/TUPRS/THYAO">Tüpraş ve THY’yi karşılaştır →</a>
-</div></div>
+<div class="discovery-workspace">
+<aside class="discovery-directory" aria-labelledby="discovery-directory-title">
+<h2 id="discovery-directory-title">Şirketler</h2>
 <ul class="discovery-companies" id="discovery-companies"></ul>
 <p id="discovery-empty" class="small" hidden>Bu aramaya uyan şirket yok.</p>
-<button class="secondary directory-more" id="directory-more" type="button" aria-expanded="false" aria-controls="discovery-companies" hidden></button>
-</section>
-<div class="layout"><section aria-labelledby="discovery-feed-title">
-<h2 id="discovery-feed-title">Araştırma akışı</h2>
-<div class="controls">
+<button class="quiet-button directory-more" id="directory-more" type="button" aria-expanded="false" aria-controls="discovery-companies" hidden></button>
+<details class="discovery-sources" hidden><summary>Kaynakların güncelliği</summary><p id="source-freshness" class="small">Kaynak bilgileri yükleniyor…</p></details>
+</aside>
+<section class="discovery-feed" aria-labelledby="discovery-feed-title">
+<h2 id="discovery-feed-title">Son açıklamalar ve görüşler</h2>
+<div class="controls feed-controls">
 <label>Piyasa<select id="feed-market"><option value="">Tümü</option><option>BIST</option><option>ABD</option></select></label>
-<label>İçerik<select id="feed-kind"><option value="">Tümü</option><option value="filing">Şirket açıklamaları</option><option value="rating">Analist görüşleri</option><option value="demo">Örnek analist görüşü</option><option value="local">Yerel editör kartı</option></select></label>
+<label>İçerik<select id="feed-kind"><option value="">Tümü</option><option value="filing">Şirket açıklamaları</option><option value="rating">Analist görüşleri</option></select></label>
 <label class="feed-watch-filter"><input id="feed-watched" type="checkbox"> Takip ettiklerim</label>
 </div>
-<p id="feed-count" class="small" role="status"></p>
-<div id="feed-list" class="stack"></div>
-</section><aside class="aside discovery-aside">
-<section class="panel"><h2>Analist görüşleri</h2><p class="small">Kurumların görüşlerini ve hedef fiyat değişikliklerini karşılaştır.</p>
-<div class="discovery-links"><button class="primary" data-view="analiz">Kurum görüşlerini incele</button><a id="discovery-demo" href="#analiz/ornek" data-view="analiz/ornek">Örnek analizi gör</a></div></section>
-<section class="panel"><h2>Takip listen</h2><p id="watch-summary" class="small"></p><button class="secondary" data-view="takip">Takip listeni aç</button></section>
-<section class="panel"><h2>Sanal portföy</h2><p id="cash-summary" class="metric"></p><button class="secondary" data-view="portfoy">Portföyü aç</button></section>
-<details class="panel discovery-sources" hidden><summary>Kaynakların güncelliği</summary><p id="source-freshness" class="small">Kaynak bilgileri yükleniyor…</p></details>
-</aside></div>
+<p id="feed-count" class="small sr-only" role="status"></p>
+<div id="feed-list" class="editorial-list"></div>
+<button id="feed-more" class="quiet-button" type="button" aria-controls="feed-list" hidden>Daha fazla göster</button>
+</section>
+</div>
 </section>
 <section id="bulten" class="view" hidden>
-<div class="hero"><h1>Yapay zekâ bülteni</h1><p class="copy">Modelin şirket raporlarından seçtiği finansal bulgular.</p></div>
+<div class="hero"><h1>Çeyrek bülteni</h1><p class="copy">Şirket raporlarından yapay zekâ ile seçilen finansal değişimler.</p></div>
 <div class="research-filters" id="bulletin-filters" role="group" aria-label="Bülteni filtrele">
 <button type="button" data-bulletin="" aria-pressed="true">Tümü</button>
 <button type="button" data-bulletin="BIST" aria-pressed="false">BIST</button>
@@ -109,7 +97,7 @@
 </div>
 </section>
 <section id="analiz" class="view" hidden>
-<div class="hero"><p class="kicker">Kurum araştırmaları</p><h1>Analist masası</h1><p class="copy">Kurumların son görüşlerini, hedef değişikliklerini ve dayanaklarını bir arada incele.</p></div>
+<div class="hero"><h1>Analist görüşleri</h1></div>
 <div class="controls">
 <label class="grow">Hisse<select id="research-symbol"></select></label>
 <label>Dönem<select id="research-days"><option value="30">Son 30 gün</option><option value="90" selected>Son 90 gün</option><option value="180">Son 180 gün</option></select></label>
@@ -142,7 +130,7 @@
 </aside></div>
 </section>
 <section id="karsilastir" class="view" hidden>
-<div class="hero"><p class="kicker">Şirket finansalları</p><h1>Hisse karşılaştır</h1><p class="copy">İki şirketin son kaynaklı çeyreğini, geçen yıl değişimini ve asıl raporlarını incele.</p></div>
+<div class="hero"><h1>Hisse karşılaştır</h1></div>
 <div class="controls"><label class="grow">Birinci hisse<select id="compare-first"></select></label>
 <label class="grow">İkinci hisse<select id="compare-second"></select></label>
 <label>Dönem<select id="compare-period" disabled><option value="">Son raporlar</option></select></label></div>
@@ -155,7 +143,7 @@
 <div id="compare-columns" class="compare-grid"></div>
 </section>
 <section id="takip" class="view" hidden>
-<div class="hero"><p class="kicker">Takip listesi</p><h1>İzlediğin hisseler</h1><p class="copy">Takip listeni düzenle ve bu hisselerle ilgili kartları gör.</p></div>
+<div class="hero"><h1>Takip listesi</h1></div>
 <div class="layout"><div class="stack">
 <section class="panel" aria-labelledby="notice-heading" hidden>
 <div class="row"><h2 id="notice-heading">Takip bildirimleri</h2>
@@ -198,66 +186,58 @@
 </aside></div>
 </section>
 <section id="hisse" class="view" hidden>
-<div class="hero"><p id="stock-market" class="kicker"></p><h1 id="stock-name"></h1><p id="stock-summary" class="copy"></p></div>
-<nav class="stock-jumps" aria-label="Hisse dosyası bölümleri">
-<button class="secondary" type="button" data-stock-section="stock-financial-title">Finansal sonuçlar</button>
-<button class="secondary" type="button" data-stock-section="stock-feed-title">Haber ve açıklamalar</button>
-</nav>
-<div class="layout"><div class="stack">
-<section class="stack" aria-labelledby="stock-financial-title">
-<h2 id="stock-financial-title" tabindex="-1">Finansal sonuçlar</h2>
-<section class="panel quarter-focus" id="quarter-focus" hidden aria-labelledby="quarter-focus-title">
-<p class="kicker">Yapay zekânın seçtiği bulgu</p>
-<h3 id="quarter-focus-title"></h3>
-<p class="small" id="quarter-focus-detail"></p>
-<div class="bulletin-links small"><a id="quarter-focus-source" data-track-source target="_blank" rel="noopener noreferrer">Kaynak raporu aç ↗</a>
-<a href="#bulten" data-view="bulten">Diğer bulguları gör</a></div>
-</section>
-<div id="financial-empty" class="panel" hidden>
+<div class="stock-header">
+<div><p id="stock-market" class="stock-market"></p><h1 id="stock-name"></h1></div>
+<div class="stock-actions">
+<button id="stock-watch" class="primary" type="button">Takibe ekle</button>
+<button id="stock-compare" class="secondary" type="button">Karşılaştır</button>
+<a id="stock-brief" class="quiet-button" href="./research/NVDA.txt">Dosyayı indir</a>
+</div>
+</div>
+<div class="stock-tabs" role="group" aria-label="Hisse dosyası bölümleri">
+<button type="button" data-stock-section="financials" aria-controls="stock-financial" aria-pressed="true">Finansallar</button>
+<button type="button" data-stock-section="disclosures" aria-controls="stock-disclosures" aria-pressed="false">Açıklamalar</button>
+<button id="stock-research" type="button">Analist görüşleri <span aria-hidden="true">↗</span></button>
+</div>
+<div id="stock-financial" class="stock-content">
+<div id="financial-empty" hidden>
 <p id="financial-status" class="small" role="status"></p>
 <button id="financial-retry" class="secondary" type="button" hidden>Tekrar dene</button>
 </div>
-<section id="financial-snapshot" class="panel" hidden aria-labelledby="financial-heading">
-<h2 id="financial-heading">Çeyrekte ne değişti?</h2>
+<section id="financial-snapshot" hidden aria-labelledby="financial-heading">
+<h2 id="financial-heading">Son çeyrek</h2>
 <p id="financial-period" class="small"></p>
 <p id="financial-takeaway" class="financial-takeaway" hidden></p>
 <div id="financial-items" class="quarter-summary"></div>
+<a id="financial-report" data-track-source target="_blank" rel="noopener noreferrer" hidden>Kaynak raporu aç ↗</a>
 <p id="financial-note" class="small"></p>
 </section>
-<section class="panel" id="financial-trend" hidden aria-labelledby="financial-trend-heading">
-<div class="row"><h2 id="financial-trend-heading">Çeyrek geçmişi</h2>
-<label>Gösterge<select id="trend-metric"></select></label></div>
+<details id="financial-trend" hidden>
+<summary>Çeyrek geçmişi</summary>
+<div class="trend-content">
+<label>Gösterge<select id="trend-metric"></select></label>
 <p id="trend-note" class="small"></p>
 <canvas id="trend-chart" aria-hidden="true"></canvas>
 <table class="trend-table"><thead><tr><th scope="col">Dönem sonu</th><th scope="col" id="trend-value-label">Tutar</th><th scope="col">Kaynak</th></tr></thead>
 <tbody id="trend-body"></tbody></table>
-</section>
-</section>
-<section class="stack" aria-labelledby="stock-feed-title">
-<h2 id="stock-feed-title" tabindex="-1">Haber ve açıklamalar</h2>
-<section id="stock-latest" class="panel stock-latest" hidden aria-labelledby="stock-latest-title">
-<h3 id="stock-latest-title">Son şirket açıklaması</h3>
-<p id="stock-latest-meta" class="small"></p>
-<p id="stock-latest-headline"></p>
-<a id="stock-latest-link" data-track-source target="_blank" rel="noopener noreferrer">Kaynağı aç ↗</a>
-</section>
-<div class="panel">
+</div>
+</details>
+<div id="stock-position" class="stock-position" hidden>
+<p id="stock-holding" class="small"></p><button class="quiet-button" data-view="portfoy">Portföy</button>
+</div>
+</div>
+<section id="stock-disclosures" class="stock-content" hidden aria-labelledby="stock-feed-title">
+<h2 id="stock-feed-title">Açıklamalar ve görüşler</h2>
 <div class="controls stock-filters">
-<label class="grow">Kartlarda ara<input type="search" id="stock-query" autocomplete="off"></label>
-<label>İçerik türü<select id="stock-kind"><option value="">Tümü</option><option value="filing">Şirket açıklamaları</option><option value="rating">Analist görüşleri</option></select></label>
-<button id="stock-clear" class="secondary" type="button" hidden>Filtreleri temizle</button>
+<label class="grow">Açıklamalarda ara<input type="search" id="stock-query" autocomplete="off"></label>
+<button id="stock-clear" class="quiet-button" type="button" hidden>Aramayı temizle</button>
 </div>
-<p id="stock-results" class="small" role="status"></p>
-</div>
-<div id="stock-feed" class="stack"></div>
-</section></div><aside class="aside">
-<div class="panel"><h2>Takip durumu</h2><p id="stock-position" class="small"></p>
-<button id="stock-watch" class="secondary" type="button">Takip et</button> <button id="stock-research" class="secondary" type="button">Analist görüşleri</button> <button id="stock-compare" class="secondary" type="button">Başka hisseyle karşılaştır</button> <a id="stock-brief" class="secondary" href="./research/NVDA.txt">Araştırma dosyasını indir</a></div>
-<div class="panel"><h2>Fiyat ve pozisyon</h2><p id="stock-holding" class="small"></p>
-<button class="secondary" data-view="portfoy">Portföyü aç</button></div>
-</aside></div></section>
+<p id="stock-results" class="sr-only" role="status"></p>
+<div id="stock-feed" class="editorial-list"></div>
+</section>
+</section>
 <section id="portfoy" class="view" hidden>
-<div class="hero"><p class="kicker">80 USD ile başla</p><h1>Sanal portföy</h1><p class="copy">Nakit, ortalama maliyet ve işlemler. Kendi senaryonu elle girdiğin fiyatlarla dene.</p></div>
+<div class="hero"><h1>Sanal portföy</h1></div>
 <div class="layout"><div class="stack">
 <div class="grid2"><div class="panel"><span class="small">Kullanılabilir nakit</span><div id="cash" class="metric"></div></div><div class="panel"><span class="small">Gerçekleşen sanal sonuç</span><div id="realized" class="metric"></div></div></div>
 <div class="panel"><div class="row"><span class="small">Elle fiyatlarla portföy değeri</span><strong id="equity"></strong></div>
@@ -448,10 +428,12 @@
 <ul id="editor-list" class="plain"></ul>
 </div></aside></div></section>
 </main>
-<footer><div class="wrap">Canlı fiyat ve lisanslı analist akışı bağlı değil. “Sentetik” etiketli kartlar ürün gösterimidir. Sanal işlemler gerçek emir oluşturmaz. Raporlar demo için alınmış bir anlık görüntüdür. Takip ve sanal işlemlerin bu tarayıcıda kalır.<p id="storage-message" class="small" role="status"></p></div></footer>
+<footer><div class="wrap"><details><summary>Veriler ve sanal işlemler hakkında</summary>
+<p>Canlı fiyat ve lisanslı analist akışı bağlı değil. Örnek analist görüşleri kurgudur. Sanal işlemler gerçek emir oluşturmaz. Raporlar demo için alınmış bir anlık görüntüdür. Takip ve sanal işlemlerin bu tarayıcıda kalır.</p>
+</details><p id="storage-message" class="small" role="status"></p></div></footer>
 <script src="./research.js" defer></script>
 <script src="./companies.js" defer></script>
-<script src="./demo.js" defer></script>
-<script src="./app.js" defer></script>
+<script src="./demo.js?v=0c5a0c2e38" defer></script>
+<script src="./app.js?v=9dc293195b" defer></script>
 </body>
 </html>

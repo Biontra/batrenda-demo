@@ -138,6 +138,26 @@ function normalize(text) {
 function cardsHtml(cards,empty) {
   return cards.length ? cards.map(cardHtml).join('') : '<p class="empty">' + empty + '</p>'
 }
+function editorialItem(card, onStockPage = false) {
+  const dateLabel = date.format(new Date(card.date + 'T12:00:00Z'))
+  const source = card.url ? `<a data-track-source href="${escape(card.url)}" target="_blank"
+    rel="noopener noreferrer">${escape(card.source)} ↗</a>` : escape(card.source)
+  const stock = card.symbol
+  const hasStock = Object.hasOwn(stocks,stock)
+  const stockCard = /^(?:server|analyst)-[0-9]+$/.test(card.id) ? card.id : 'aciklamalar'
+  const title = !onStockPage && hasStock ? `<a class="card-title-link" href="#hisse/${stock}/${stockCard}"
+    data-stock="${stock}" data-stock-card="${stockCard}">${escape(card.title)}</a>` : escape(card.title)
+  const label = card.kind === 'rating' ? '<span>Analist görüşü</span>' : ''
+  return `<article class="editorial-item" data-card-id="${escape(card.id)}">
+    <div class="editorial-meta">${!onStockPage && hasStock ? `<strong>${stock}</strong>` : ''}
+      <time datetime="${escape(card.date)}">${dateLabel}</time>${label}</div>
+    <h3>${title}</h3><p>${escape(card.summary)}</p>
+    <div class="editorial-source">${source}</div>
+    ${onStockPage && card.context ? `<details><summary>Bağlam</summary><p>${escape(card.context)}</p></details>` : ''}
+  </article>`
+}
+const feedPageSize = 8
+let feedLimit = feedPageSize
 function renderFeed() {
   const query = normalize(byId('feed-query').value.trim())
   const market = byId('feed-market').value
@@ -145,43 +165,41 @@ function renderFeed() {
   const watched = byId('feed-watched').checked
   const cards = allCards()
   const list = cards.filter(card =>
+    card.kind !== 'demo' &&
     (!watched || state.watch.includes(card.symbol)) &&
     (!market || stocks[card.symbol]?.market === market) &&
-    (!kind || card.kind === kind || (kind === 'filing' && card.kind === 'server')) &&
+    (!kind || card.kind === kind || (kind === 'filing' && ['server','local'].includes(card.kind))) &&
     (!query || normalize([card.symbol,stocks[card.symbol]?.name,card.title,card.summary].join(' ')).includes(query)))
-  byId('feed-count').textContent = list.length + ' kart'
-  byId('feed-list').innerHTML = cardsHtml(list,'Bu aramaya uyan kart bulunamadı.')
-  renderDiscovery(cards,query)
+  byId('feed-count').textContent = list.length + ' sonuç'
+  byId('feed-list').innerHTML = list.length ? list.slice(0,feedLimit).map(card => editorialItem(card)).join('') :
+    '<p class="list-empty">Bu filtrelere uyan içerik yok.</p>'
+  byId('feed-more').hidden = list.length <= feedLimit
+  renderDiscovery(query,market)
 }
-function renderDiscovery(cards,query) {
-  const companies = stockList.filter(stock => normalize(stock.symbol + ' ' + stock.name).includes(query))
+function renderDiscovery(query,market) {
+  const companies = stockList.filter(stock =>
+    (!market || stock.market === market) && normalize(stock.symbol + ' ' + stock.name).includes(query))
   const toggle = byId('directory-more')
-  toggle.hidden = Boolean(query) || companies.length <= 8
+  toggle.hidden = Boolean(query) || companies.length <= 6
   toggle.textContent = directoryExpanded ? 'Daha az şirket göster' : 'Tüm ' + companies.length + ' şirketi göster'
   toggle.setAttribute('aria-expanded',String(directoryExpanded))
-  const listed = query || directoryExpanded ? companies : companies.slice(0,8)
+  const listed = query || directoryExpanded ? companies : companies.slice(0,6)
   byId('discovery-companies').innerHTML = listed.map(stock =>
     `<li><a href="#hisse/${stock.symbol}" data-stock="${stock.symbol}">
       <span class="discovery-ticker">${escape(stock.symbol)}</span><span class="discovery-market">${escape(stock.market)}</span>
       <span class="discovery-name">${escape(stock.name)}</span></a></li>`).join('')
   byId('discovery-empty').hidden = companies.length > 0
-  const lead = cards.find(card => ['filing','server'].includes(card.kind) && card.url)
-  byId('discovery-lead').hidden = !lead
-  if (!lead) return
-  byId('discovery-headline').textContent = lead.title
-  byId('discovery-lead-meta').textContent = [lead.symbol,date.format(new Date(lead.date + 'T12:00:00Z')),lead.source].join(' · ')
-  byId('discovery-lead-source').href = lead.url
-  const stockLink = byId('discovery-lead-stock')
-  const cardId = lead.kind === 'server' ? lead.id : ''
-  stockLink.href = '#hisse/' + lead.symbol + (cardId ? '/' + cardId : '')
-  stockLink.dataset.stock = lead.symbol
-  stockLink.dataset.stockCard = cardId
 }
 byId('directory-more').addEventListener('click',() => {
   directoryExpanded = !directoryExpanded
   renderFeed()
 })
-byId('feed-watched').addEventListener('change',renderFeed)
+byId('feed-more').addEventListener('click',() => {
+  const firstNewIndex = feedLimit
+  feedLimit += feedPageSize
+  renderFeed()
+  byId('feed-list').children[firstNewIndex]?.querySelector('h3 a')?.focus({preventScroll:true})
+})
 function demoResearchEvents() {
   const earlier = days => new Date(Date.now()-days*86400000).toISOString().slice(0,10)
   const samples = [
@@ -278,7 +296,6 @@ byId('stock-research').addEventListener('click',() => {
 })
 function renderWatch() {
   const watched = state.watch.filter(symbol => stocks[symbol])
-  byId('watch-summary').textContent = watched.length ? watched.join(' · ') : 'Takip listesi boş.'
   byId('watch-list').innerHTML = watched.length ? watched.map(symbol =>
     `<li class="row"><span><a class="symbol-link" data-stock="${symbol}" href="#hisse/${symbol}">${symbol}</a> · ${stocks[symbol].name}</span><button class="secondary" data-watch="${symbol}">Çıkar</button></li>`).join('') : '<li class="small">Takip listesi boş.</li>'
   byId('watch-feed').innerHTML = cardsHtml(allCards().filter(card => watched.includes(card.symbol)),'Takip ettiğin hisseler için henüz kart yok.')
@@ -336,7 +353,6 @@ byId('read-all-notices').addEventListener('click',() =>
 function renderPortfolio() {
   const account = profile ? {...profile,positions:new Map(Object.entries(profile.holdings))} : {cash:8000,realized:0,equity:8000,unrealized:0,positions:new Map()}
   byId('cash').textContent = displayMoney(account.cash)
-  byId('cash-summary').textContent = displayMoney(account.cash)
   byId('realized').textContent = displayMoney(account.realized)
   byId('equity').textContent = account.equity === null ? 'Elle fiyat eksik' : displayMoney(account.equity)
   byId('unrealized').textContent = account.unrealized === null ? '—' : displayMoney(account.unrealized)
@@ -378,49 +394,47 @@ function renderStock() {
   byId('stock-name').textContent = stock.name
   byId('stock-brief').href = './research/' + encodeURIComponent(stock.symbol) + '.txt'
   const cards = allCards().filter(card => card.symbol === currentStock)
-  const latest = cards.find(card => ['filing','server'].includes(card.kind) && card.url)
-  byId('stock-summary').textContent = cards.length ? cards.length + ' araştırma kartı' : ''
-  byId('stock-latest').hidden = !latest
-  if (latest) {
-    byId('stock-latest-meta').textContent = date.format(new Date(latest.date + 'T12:00:00Z')) + ' · ' + latest.source
-    byId('stock-latest-headline').textContent = latest.title
-    byId('stock-latest-link').href = latest.url
-  }
   renderStockFeed(cards)
-  byId('stock-position').textContent = followed ? 'Bu hisse takip listende.' : 'Takibe ekleyerek yeni kartlarına ulaş.'
   byId('stock-watch').textContent = followed ? 'Takipten çıkar' : 'Takibe ekle'
   byId('stock-watch').dataset.watch = currentStock
-  byId('stock-holding').textContent = holding ?
-    quantity(holding.micro) + ' sanal pay · Ortalama ' + displayMoney(holding.cost * 1000000 / holding.micro) :
-    'Açık sanal pozisyon yok. Canlı fiyat bağlı değil.'
+  byId('stock-watch').className = followed ? 'secondary' : 'primary'
+  byId('stock-position').hidden = !holding
+  if (holding) byId('stock-holding').textContent =
+    quantity(holding.micro) + ' sanal pay · Ortalama ' + displayMoney(holding.cost * 1000000 / holding.micro)
 }
 function renderStockFeed(cards = allCards().filter(card => card.symbol === currentStock)) {
   const query = normalize(byId('stock-query').value.trim())
-  const kind = byId('stock-kind').value
-  const matches = cards.filter(card =>
-    (!kind || card.kind === kind || (kind === 'filing' && ['server','local'].includes(card.kind))) &&
-    (!query || normalize([card.title,card.summary,card.source,card.context].join(' ')).includes(query)))
-  byId('stock-clear').hidden = !query && !kind
-  byId('stock-results').textContent = matches.length + ' kart'
-  byId('stock-feed').innerHTML = cardsHtml(matches,query || kind ? 'Bu filtrelere uyan kart yok.' :
-    'Bu hisseye ait bir açıklama veya görüş yayımlandığında burada görünür.')
+  const matches = cards.filter(card => !query ||
+    normalize([card.title,card.summary,card.source,card.context].join(' ')).includes(query))
+  byId('stock-clear').hidden = !query
+  byId('stock-results').textContent = matches.length + ' sonuç'
+  byId('stock-feed').innerHTML = matches.length ? matches.map(card => editorialItem(card,true)).join('') :
+    '<p class="list-empty">' + (query ? 'Aramana uyan içerik yok.' : 'Yayımlanmış açıklama veya görüş yok.') + '</p>'
 }
 function clearStockFilters() {
   byId('stock-query').value = ''
-  byId('stock-kind').value = ''
 }
 byId('stock-query').addEventListener('input',() => renderStockFeed())
-byId('stock-kind').addEventListener('change',() => renderStockFeed())
 byId('stock-clear').addEventListener('click',() => {
   clearStockFilters()
   renderStockFeed()
   byId('stock-query').focus()
 })
-document.querySelectorAll('[data-stock-section]').forEach(button => button.addEventListener('click',() => {
-  const heading = byId(button.dataset.stockSection)
-  heading.focus({preventScroll:true})
-  heading.scrollIntoView()
-}))
+const stockTabs = document.querySelectorAll('[data-stock-section]')
+function showStockTab(disclosures) {
+  byId('stock-financial').hidden = disclosures
+  byId('stock-disclosures').hidden = !disclosures
+  for (const tab of stockTabs) tab.setAttribute('aria-pressed',String(
+    (tab.dataset.stockSection === 'disclosures') === disclosures))
+  if (!disclosures && byId('financial-trend').open) drawTrend()
+}
+for (const tab of stockTabs) tab.addEventListener('click',() => {
+  const disclosures = tab.dataset.stockSection === 'disclosures'
+  pendingStockCard = null
+  showStockTab(disclosures)
+  history.replaceState(null,'','#hisse/' + currentStock + (disclosures ? '/aciklamalar' : ''))
+  window.scrollTo(0,0)
+})
 const compactMoney = new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:2})
 const pct = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1,signDisplay:'exceptZero'})
 function renderScreener() {
@@ -549,7 +563,7 @@ function quarterChange(item) {
   return {tone,label:Number.isFinite(item.change_percent) && change !== '0' ?
     change + '% yıllık değişim' : rising ? 'Geçen yıla göre arttı' : 'Geçen yıla göre azaldı'}
 }
-function quarterSummary(item,currency) {
+function quarterSummary(item,currency,sharedReport) {
   const change = quarterChange(item)
   const value = point => unit.format(point.value) + ' ' + currency
   const source = (point,label) =>
@@ -561,9 +575,9 @@ function quarterSummary(item,currency) {
     <h3>${escape(item.label)}</h3>
     <strong class="quarter-value">${escape(value(item.current))}</strong>
     <p class="quarter-change ${change.tone}">${escape(change.label)}</p>
-    ${prior}<div class="quarter-sources small">
+    ${prior}${sharedReport ? '' : `<div class="quarter-sources small">
     ${source(item.current,distinctSources ? 'Son tutarın kaynağı' : 'Raporu aç')}
-    ${distinctSources ? source(item.previous,'Önceki tutarın kaynağı') : ''}</div>
+    ${distinctSources ? source(item.previous,'Önceki tutarın kaynağı') : ''}</div>`}
   </article>`
 }
 const takeawayPercent = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1})
@@ -595,15 +609,6 @@ function quarterTakeaway(items) {
 }
 function showFinancial(data) {
   byId('financial-snapshot').hidden = !data?.items?.length
-  const focus = focusMetric(data)
-  byId('quarter-focus').hidden = !focus
-  if (focus) {
-    const end = date.format(new Date(data.period_end + 'T12:00:00Z'))
-    byId('quarter-focus-title').textContent = focus.label + ' · ' + quarterChange(focus).label
-    byId('quarter-focus-detail').textContent = end + ' ile biten çeyrek · ' +
-      unit.format(focus.current.value) + ' ' + data.currency
-    byId('quarter-focus-source').href = focus.current.url
-  }
   showFinancialTrend(data)
   if (!data?.items?.length) return
   const end = date.format(new Date(data.period_end + 'T12:00:00Z'))
@@ -613,7 +618,13 @@ function showFinancial(data) {
   takeaway.textContent = quarterTakeaway(data.items)
   takeaway.hidden = !takeaway.textContent
   byId('financial-note').textContent = data.note || ''
-  byId('financial-items').innerHTML = data.items.map(item => quarterSummary(item,data.currency)).join('')
+  const report = byId('financial-report')
+  const url = data.items[0].current.url
+  const sharedReport = data.items.every(item => item.current.url === url &&
+    (!item.previous || item.previous.url === url))
+  report.hidden = !sharedReport
+  if (sharedReport) report.href = url
+  byId('financial-items').innerHTML = data.items.map(item => quarterSummary(item,data.currency,sharedReport)).join('')
 }
 function trendRows(history,key) {
   return history.flatMap(quarter => quarter.items.filter(item=>item.key===key).map(item=>item.current))
@@ -679,6 +690,7 @@ function drawTrend() {
   })
 }
 byId('trend-metric').addEventListener('change',()=>showFinancialTrend(financialCache.get(currentStock)))
+byId('financial-trend').addEventListener('toggle',event => { if (event.currentTarget.open) drawTrend() })
 new ResizeObserver(drawTrend).observe(byId('financial-trend'))
 function financialItems(data) {
   return data.items.map(item => {
@@ -887,7 +899,7 @@ function focusStockCard() {
     .find(item => item.dataset.cardId === pendingStockCard)
   if (!card) return
   pendingStockCard = null
-  const heading = card.querySelector('h2')
+  const heading = card.querySelector('h3')
   heading.tabIndex = -1
   heading.focus({preventScroll:true})
   card.scrollIntoView({block:'start'})
@@ -899,14 +911,20 @@ function selectView(route) {
   route = view === 'hisse' || explicitPair || (view === 'analiz' && symbol === 'ornek') ? route : view
   if (!['arastirma','bulten','tarama','analiz','karsilastir','takip','portfoy','editor','hisse'].includes(view) || (view === 'hisse' && !Object.hasOwn(stocks,symbol))) return
   const nextStock = view === 'hisse' ? symbol : null
-  if (currentStock !== nextStock || card) clearStockFilters()
+  if (currentStock !== nextStock) {
+    clearStockFilters()
+    byId('financial-trend').open = false
+  } else if (card) clearStockFilters()
   currentStock = nextStock
   pendingStockCard = currentStock && /^(?:server|analyst)-[0-9]+$/.test(card || '') ? card : null
+  if (currentStock) showStockTab(Boolean(pendingStockCard || card === 'aciklamalar'))
   document.querySelectorAll('.view').forEach(section => { section.hidden = section.id !== view })
   document.querySelectorAll('.nav button').forEach(button => {
     if (button.dataset.view === (view === 'hisse' ? 'arastirma' : view)) button.setAttribute('aria-current','page')
     else button.removeAttribute('aria-current')
   })
+  byId('more-nav').toggleAttribute('data-active',Boolean(byId('more-nav').querySelector('[aria-current="page"]')))
+  byId('more-nav').open = false
   if (location.hash !== '#' + route) history.replaceState(null,'','#' + route)
   renderStock()
   if (view === 'analiz') {
@@ -1007,6 +1025,7 @@ function invalidateReview() {
   info('review-message','')
 }
 document.addEventListener('click',event => {
+  if (!event.target.closest('#more-nav')) byId('more-nav').open = false
   if (session?.invite_mode && session.role === 'reader' && event.target.closest('[data-track-source]')) {
     api('source-open',{}).catch(() => {})
   }
@@ -1022,7 +1041,7 @@ document.addEventListener('click',event => {
     const card = item.dataset.stockCard
     if (!card) byId('stock-name').setAttribute('tabindex','-1')
     selectView('hisse/' + item.dataset.stock + (card ? '/' + card : ''))
-    if (!card || pendingStockCard) {
+    if (!card || card === 'aciklamalar' || pendingStockCard) {
       byId('stock-name').setAttribute('tabindex','-1')
       byId('stock-name').focus()
     }
@@ -1039,9 +1058,17 @@ document.addEventListener('click',event => {
     saveState({...current,articles:current.articles.filter(article => article.id !== item.dataset.retract)})
   }
 })
-byId('feed-query').addEventListener('input',renderFeed)
-byId('feed-market').addEventListener('change',renderFeed)
-byId('feed-kind').addEventListener('change',renderFeed)
+byId('more-nav').addEventListener('keydown',event => {
+  if (event.key !== 'Escape' || !event.currentTarget.open) return
+  event.currentTarget.open = false
+  event.currentTarget.querySelector('summary').focus()
+})
+function resetFeed() {
+  feedLimit = feedPageSize
+  renderFeed()
+}
+byId('feed-query').addEventListener('input',resetFeed)
+for (const id of ['feed-market','feed-kind','feed-watched']) byId(id).addEventListener('change',resetFeed)
 byId('watch-form').addEventListener('submit',event => {
   event.preventDefault()
   changeWatch(byId('watch-symbol').value,false)
