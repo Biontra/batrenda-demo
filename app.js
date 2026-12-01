@@ -307,6 +307,9 @@ byId('stock-research').addEventListener('click',() => {
 })
 function renderWatch() {
   const watched = state.watch.filter(symbol => stocks[symbol])
+  const deskLink = byId('watch-desk-link')
+  deskLink.dataset.stock = watched[0] || byId('chart-nav').dataset.stock
+  deskLink.href = '#hisse/' + deskLink.dataset.stock
   byId('watch-list').innerHTML = watched.length ? watched.map(symbol =>
     `<li class="row"><span><a class="symbol-link" data-stock="${symbol}" href="#hisse/${symbol}">${symbol}</a> · ${stocks[symbol].name}</span><button class="secondary" data-watch="${symbol}">Çıkar</button></li>`).join('') : '<li class="small">Takip listesi boş.</li>'
   byId('watch-feed').innerHTML = cardsHtml(allCards().filter(card => watched.includes(card.symbol)),'Takip ettiğin hisseler için henüz kart yok.')
@@ -405,11 +408,7 @@ function renderStock() {
   byId('stock-name').textContent = stock.name
   byId('chart-nav').dataset.stock = currentStock
   byId('stock-switch').value = currentStock
-  byId('stock-quick-list').innerHTML = state.watch.length ? state.watch.filter(symbol => stocks[symbol]).map(symbol => {
-    const entry = stocks[symbol]
-    return `<li><a href="#hisse/${symbol}" data-stock="${symbol}"${symbol === currentStock ? ' aria-current="page"' : ''}>
-      <strong>${symbol}</strong><span>${escape(entry.name)}</span></a></li>`
-  }).join('') : '<li class="small">Takip listesi boş.</li>'
+  renderStockWatchlist()
   byId('stock-brief').href = './research/' + encodeURIComponent(stock.symbol) + '.txt'
   const cards = allCards().filter(card => card.symbol === currentStock)
   renderStockFeed(cards)
@@ -419,6 +418,22 @@ function renderStock() {
   byId('stock-position').hidden = !holding
   if (holding) byId('stock-holding').textContent =
     quantity(holding.micro) + ' sanal pay · Ortalama ' + displayMoney(holding.cost * 1000000 / holding.micro)
+}
+function renderStockWatchlist() {
+  if (!currentStock) return
+  const watched = state.watch.filter(symbol => stocks[symbol])
+  const reports = new Map(marketReports?.map(row => [row.stock.symbol,row.document]))
+  byId('stock-quick-list').innerHTML = watched.length ? watched.map(symbol => {
+    const report = reports.get(symbol)
+    const change = report?.items?.find(item => item.key === 'net')?.change_percent
+    const comparable = Number.isFinite(change)
+    const tone = comparable && change !== 0 ? (change > 0 ? 'up' : 'down') : 'flat'
+    const label = comparable ? 'Yıllık net kâr değişimi, ' + report.period_end : 'Karşılaştırılabilir net kâr değişimi yok'
+    return `<li><a href="#hisse/${symbol}" data-stock="${symbol}"${symbol === currentStock ? ' aria-current="page"' : ''}>
+      <span class="watch-instrument"><strong>${symbol}</strong><small>${escape(stocks[symbol].name)}</small></span>
+      <span class="watch-change ${tone}" title="${escape(label)}"><span class="sr-only">${escape(label)} </span>
+      ${comparable ? escape(pct.format(change)) + '%' : '—'}</span></a></li>`
+  }).join('') : '<li class="small">Takip listesi boş.</li>'
 }
 function renderStockFeed(cards = allCards().filter(card => card.symbol === currentStock)) {
   const query = normalize(byId('stock-query').value.trim())
@@ -439,13 +454,19 @@ byId('stock-clear').addEventListener('click',() => {
   byId('stock-query').focus()
 })
 const stockTabs = document.querySelectorAll('[data-stock-section]')
+const wideStockDesk = matchMedia('(min-width: 1450px)')
+let stockDisclosuresOpen = false
 function showStockTab(disclosures) {
-  byId('stock-financial').hidden = disclosures
-  byId('stock-disclosures').hidden = !disclosures
+  stockDisclosuresOpen = disclosures
+  byId('stock-financial').hidden = !wideStockDesk.matches && disclosures
+  byId('stock-disclosures').hidden = !wideStockDesk.matches && !disclosures
   for (const tab of stockTabs) tab.setAttribute('aria-pressed',String(
     (tab.dataset.stockSection === 'disclosures') === disclosures))
-  if (!disclosures) drawTrend()
+  if (!byId('stock-financial').hidden) drawTrend()
 }
+wideStockDesk.addEventListener('change',() => {
+  if (currentStock) showStockTab(stockDisclosuresOpen)
+})
 for (const tab of stockTabs) tab.addEventListener('click',() => {
   const disclosures = tab.dataset.stockSection === 'disclosures'
   pendingStockCard = null
@@ -456,7 +477,8 @@ for (const tab of stockTabs) tab.addEventListener('click',() => {
 })
 byId('stock-switch').innerHTML = stockList.map(stock =>
   `<option value="${stock.symbol}">${stock.symbol} · ${escape(stock.name)}</option>`).join('')
-byId('stock-switch').addEventListener('change',event => selectView('hisse/' + event.currentTarget.value))
+byId('stock-switch').addEventListener('change',event =>
+  selectView('hisse/' + event.currentTarget.value + (stockDisclosuresOpen ? '/aciklamalar' : '')))
 const compactMoney = new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:2})
 const pct = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1,signDisplay:'exceptZero'})
 function renderScreener() {
@@ -519,6 +541,7 @@ async function loadMarketReports() {
   marketLoading = false
   renderScreener()
   renderBulletin()
+  renderStockWatchlist()
 }
 for (const id of ['scan-market','scan-metric','scan-order']) byId(id).addEventListener('change',renderScreener)
 byId('scan-retry').addEventListener('click',loadMarketReports)
@@ -1030,7 +1053,10 @@ function selectView(route, replace = false) {
     }
     compareStocks(explicitPair ? reportDate : byId('compare-period').value)
   }
-  if (currentStock) loadFinancial(currentStock)
+  if (currentStock) {
+    loadFinancial(currentStock)
+    if (!marketReports || marketReports.every(row => row.failed)) loadMarketReports()
+  }
   window.scrollTo(0,0)
   focusStockCard()
 }
@@ -1127,7 +1153,8 @@ document.addEventListener('click',event => {
   if (!item) return
   if (item.dataset.stock) {
     event.preventDefault()
-    const card = item.dataset.stockCard
+    const card = item.dataset.stockCard ||
+      (stockDisclosuresOpen && item.closest('.stock-watchlist') ? 'aciklamalar' : '')
     if (!card) byId('stock-name').setAttribute('tabindex','-1')
     selectView('hisse/' + item.dataset.stock + (card ? '/' + card : ''))
     if (!card || card === 'aciklamalar' || pendingStockCard) {

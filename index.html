@@ -7,7 +7,7 @@
 <meta property="og:title" content="Batrenda — Hisse araştırma demosu">
 <meta name="description" content="BIST ve ABD hisselerini, şirket raporlarını ve örnek analist görüşlerini incele.">
 <meta name="theme-color" content="#122321">
-<link rel="stylesheet" href="./app.css?v=2086feca93">
+<link rel="stylesheet" href="./app.css?v=36bb713bd9">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
@@ -152,7 +152,7 @@
 <div id="compare-columns" class="compare-grid"></div>
 </section>
 <section id="takip" class="view" hidden>
-<div class="hero"><h1>Takip listesi</h1></div>
+<div class="hero row"><h1>Takip listesi</h1><a id="watch-desk-link" class="primary" href="#hisse/NVDA" data-stock="NVDA">Takip ekranını aç</a></div>
 <div class="layout"><div class="stack">
 <section class="panel" aria-labelledby="notice-heading" hidden>
 <div class="row"><h2 id="notice-heading">Takip bildirimleri</h2>
@@ -200,17 +200,22 @@
 <div class="stock-actions">
 <button id="stock-watch" class="primary" type="button">Takibe ekle</button>
 <button id="stock-compare" class="secondary" type="button">Karşılaştır</button>
+<button id="stock-research" class="secondary" type="button">Analist görüşleri <span aria-hidden="true">↗</span></button>
 <a id="stock-brief" class="quiet-button" href="./research/NVDA.txt">Dosyayı indir</a>
 </div>
 </div>
 <div class="stock-tabs" role="group" aria-label="Hisse dosyası bölümleri">
 <button type="button" data-stock-section="financials" aria-controls="stock-financial" aria-pressed="true">Finansallar</button>
 <button type="button" data-stock-section="disclosures" aria-controls="stock-disclosures" aria-pressed="false">Açıklamalar</button>
-<button id="stock-research" type="button">Analist görüşleri <span aria-hidden="true">↗</span></button>
 </div>
-<div id="stock-financial" class="stock-content">
 <div class="stock-desk">
-<div class="stock-main">
+<aside class="stock-watchlist" aria-labelledby="stock-watchlist-title">
+<div class="row"><h2 id="stock-watchlist-title">Takip listem</h2><a class="quiet-button" href="#takip" data-view="takip">Yönet</a></div>
+<label>Hisse değiştir<select id="stock-switch"></select></label>
+<div class="watchlist-columns" aria-hidden="true"><span>Hisse</span><span>Net kâr · yıllık</span></div>
+<ul id="stock-quick-list" class="plain"></ul>
+</aside>
+<div id="stock-financial" class="stock-content stock-main" aria-labelledby="financial-heading">
 <section id="financial-trend" hidden aria-labelledby="trend-title">
 <div class="chart-top">
 <div><h2 id="trend-title">Çeyrek grafiği</h2><p id="trend-note" class="small"></p></div>
@@ -245,14 +250,6 @@
 <p id="stock-holding" class="small"></p><button class="quiet-button" data-view="portfoy">Portföy</button>
 </div>
 </div>
-<aside class="stock-watchlist" aria-labelledby="stock-watchlist-title">
-<h2 id="stock-watchlist-title">Takip listem</h2>
-<label>Hisse değiştir<select id="stock-switch"></select></label>
-<ul id="stock-quick-list" class="plain"></ul>
-<a class="quiet-button" href="#takip" data-view="takip">Takip listesini aç <span aria-hidden="true">→</span></a>
-</aside>
-</div>
-</div>
 <section id="stock-disclosures" class="stock-content" hidden aria-labelledby="stock-feed-title">
 <h2 id="stock-feed-title">Açıklamalar ve görüşler</h2>
 <div class="controls stock-filters">
@@ -262,6 +259,7 @@
 <p id="stock-results" class="sr-only" role="status"></p>
 <div id="stock-feed" class="editorial-list"></div>
 </section>
+</div>
 </section>
 <section id="portfoy" class="view" hidden>
 <div class="hero"><h1>Sanal portföy</h1></div>
@@ -461,6 +459,6 @@
 <script src="./research.js" defer></script>
 <script src="./companies.js" defer></script>
 <script src="./demo.js?v=cd9b464cdc" defer></script>
-<script src="./app.js?v=2bc8f2758e" defer></script>
+<script src="./app.js?v=b0605e599d" defer></script>
 </body>
 </html>
