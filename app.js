@@ -425,14 +425,21 @@ const compactMoney = new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFr
 const pct = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1,signDisplay:'exceptZero'})
 function renderScreener() {
   const market = byId('scan-market').value
-  const key = byId('scan-metric').value
+  const metricSelect = byId('scan-metric')
+  const bankOptions = metricSelect.querySelector('optgroup')
+  bankOptions.disabled = market === 'ABD'
+  if (bankOptions.disabled && metricSelect.selectedOptions[0]?.parentElement === bankOptions) metricSelect.value = 'net'
+  const key = metricSelect.value
+  const bankMetric = metricSelect.selectedOptions[0]?.parentElement === bankOptions
   const ascending = byId('scan-order').value === 'asc'
   byId('scan-sort-heading').setAttribute('aria-sort',ascending ? 'ascending' : 'descending')
   if (!marketReports) {
     byId('scan-status').textContent = 'Çeyrek raporları yükleniyor…'
     return
   }
-  const rows = marketReports.filter(row => !market || row.stock.market === market).map(row => {
+  const rows = marketReports.filter(row =>
+    (!market || row.stock.market === market) && (!bankMetric || row.stock.symbol === 'AKBNK')
+  ).map(row => {
     const metric = row.document?.items?.find(item => item.key === key)
     return {...row,metric,change:Number.isFinite(metric?.change_percent) ? metric.change_percent : null}
   })
@@ -533,7 +540,7 @@ function quarterChange(item) {
   if (current === prior) return {tone:'flat',label:'Geçen yılla aynı'}
   const rising = current > prior
   const tone = rising ? 'up' : 'down'
-  if (item.key !== 'revenue') {
+  if (item.key === 'operating' || item.key === 'net') {
     if (prior < 0 && current > 0) return {tone,label:'Zarardan kâra geçti'}
     if (prior > 0 && current < 0) return {tone,label:'Kârdan zarara geçti'}
     if (prior < 0 && current < 0) return {tone,label:rising ? 'Zarar azaldı' : 'Zarar arttı'}
@@ -1067,6 +1074,13 @@ byId('manual-symbol').innerHTML = byId('trade-symbol').innerHTML
 byId('rating-symbol').innerHTML = byId('trade-symbol').innerHTML
 byId('bist-symbol').innerHTML = stockList.filter(stock => stock.market === 'BIST').map(stock =>
   '<option>' + stock.symbol + '</option>').join('')
+function updateBistFields() {
+  const bank = byId('bist-symbol').value === 'AKBNK'
+  byId('bist-company-metrics').hidden = bank
+  byId('bist-bank-metrics').hidden = !bank
+}
+byId('bist-symbol').addEventListener('change',updateBistFields)
+updateBistFields()
 byId('editor-source').innerHTML = sourceCards.map(card => `<option value="${card.id}">${card.symbol} · ${card.source}</option>`).join('')
 state = {...base(),articles:readState().articles}
 tradeCurrency()
@@ -1365,7 +1379,8 @@ function ratingCard(event) {
 const selectedRating = () => ratingsQueue.find(entry => String(entry.id) === byId('rating-item').value)
 function ratingButtons() {
   const item = selectedRating()
-  byId('rating-publish').disabled = ratingBusy || !item?.allowed || item?.status === 'published' || !byId('rating-confirm').checked
+  byId('rating-publish').disabled = ratingBusy || !item?.allowed || item?.source_removed ||
+    item?.status === 'published' || !byId('rating-confirm').checked
   byId('rating-retract').disabled = ratingBusy || item?.status !== 'published'
 }
 function renderRatingPreview() {
@@ -1471,7 +1486,15 @@ byId('policy-list').addEventListener('click',async event => {
   finally { button.disabled = false }
 })
 async function loadRatingEditor() {
-  const {licenses,items,supplier_inbox} = await api('rating-editor')
+  const {licenses,items,supplier_inbox,benzinga} = await api('rating-editor')
+  byId('benzinga-panel').hidden = !benzinga
+  if (benzinga) {
+    const last = benzinga.status
+    byId('benzinga-status').textContent = last?.error || (last?.last_success ?
+      'Son aktarım ' + date.format(new Date(last.last_success)) + ' · ' + last.added + ' yeni · ' +
+        last.revised + ' düzeltme · ' + last.removed + ' geri çekilen · ' + last.rejected + ' alınamayan kayıt' :
+      'İlk aktarım bekleniyor.')
+  }
   byId('supplier-inbox').hidden = supplier_inbox === null
   byId('supplier-batches').innerHTML = supplier_inbox?.length ? supplier_inbox.map(batch =>
     '<li><strong>' + escape(batch.filename) + '</strong><p class="small">' + escape(batch.error ||
@@ -1499,6 +1522,16 @@ async function loadRatingEditor() {
   if (items.some(item => String(item.id) === selected)) byId('rating-item').value = selected
   renderRatingPreview()
 }
+byId('benzinga-refresh').addEventListener('click',async event => {
+  const button = event.currentTarget
+  button.disabled = true
+  info('benzinga-status','Görüşler alınıyor…')
+  try {
+    await api('benzinga-refresh',{})
+    await loadLinked()
+  } catch(error) { info('benzinga-status',error.message,true) }
+  finally { button.disabled = false }
+})
 byId('rating-item').addEventListener('change',renderRatingPreview)
 byId('rating-confirm').addEventListener('change',ratingButtons)
 byId('rating-form').addEventListener('submit',async event => {
@@ -1525,7 +1558,7 @@ async function reviewRating(publish) {
   ratingBusy = true
   ratingButtons()
   try {
-    await api('rating-review',{id:item.id,publish,reviewed:byId('rating-confirm').checked})
+    await api('rating-review',{id:item.id,publish,source_revision:item.source_revision,reviewed:byId('rating-confirm').checked})
     await loadLinked()
     info('rating-message',publish ? 'Analist kartı akışta yayımlandı.' : 'Analist kartı akıştan kaldırıldı.')
   } catch (error) { info('rating-message',error.message,true) }
@@ -1538,8 +1571,9 @@ byId('bist-form').addEventListener('submit',async event => {
   const button = event.currentTarget.querySelector('button')
   button.disabled = true
   try {
-    const fields = ['symbol','url','filed','period_end','previous_end','unit','revenue','prior_revenue',
-      'operating','prior_operating','net','prior_net','note']
+    const metrics = byId('bist-symbol').value === 'AKBNK' ? ['net_interest','net_fees'] : ['revenue','operating']
+    const fields = ['symbol','url','filed','period_end','previous_end','unit','note',
+      ...[...metrics,'net'].flatMap(metric => [metric,'prior_' + metric])]
     const body = Object.fromEntries(fields.map(field => [field,byId('bist-' + field).value]))
     body.reviewed = byId('bist-reviewed').checked
     const result = await api('bist-financials',body)

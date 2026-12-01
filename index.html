@@ -97,7 +97,7 @@
 <div class="hero"><h1>Şirket tarama</h1><p class="copy">Son çeyreğin hasılat ve kâr değişimini geçen yılın aynı çeyreğine göre incele.</p></div>
 <div class="controls scan-controls">
 <label>Piyasa<select id="scan-market"><option value="">Tümü</option><option>BIST</option><option>ABD</option></select></label>
-<label>Gösterge<select id="scan-metric"><option value="revenue">Hasılat</option><option value="operating">Faaliyet kârı</option><option value="net">Net kâr</option></select></label>
+<label>Gösterge<select id="scan-metric"><option value="revenue">Hasılat</option><option value="operating">Faaliyet kârı</option><option value="net">Net kâr</option><optgroup label="Bankacılık"><option value="net_interest">Net faiz geliri</option><option value="net_fees">Net ücret ve komisyon geliri</option></optgroup></select></label>
 <label>Sıralama<select id="scan-order"><option value="desc">Artıştan düşüşe</option><option value="asc">Düşüşten artışa</option></select></label>
 </div>
 <p id="scan-status" class="small" role="status"></p>
@@ -348,8 +348,14 @@
 <div class="grid2"><label>Karşılaştırılan önceki çeyrek sonu<input id="bist-previous_end" type="date"></label>
 <label>Rapor ölçeği<select id="bist-unit"><option value="1">TL</option><option value="1000">Bin TL</option><option value="1000000">Milyon TL</option></select></label></div>
 <p class="small">Rapordaki üç aylık sütunları kullan. Değerleri nokta ve virgül olmadan gir.</p>
+<div id="bist-company-metrics">
 <div class="grid2"><label>Hasılat<input id="bist-revenue" inputmode="numeric"></label><label>Önceki yıl hasılatı<input id="bist-prior_revenue" inputmode="numeric"></label></div>
 <div class="grid2"><label>Esas faaliyet kârı<input id="bist-operating" inputmode="numeric"></label><label>Önceki yıl esas faaliyet kârı<input id="bist-prior_operating" inputmode="numeric"></label></div>
+</div>
+<div id="bist-bank-metrics" hidden>
+<div class="grid2"><label>Net faiz geliri<input id="bist-net_interest" inputmode="numeric"></label><label>Önceki yıl net faiz geliri<input id="bist-prior_net_interest" inputmode="numeric"></label></div>
+<div class="grid2"><label>Net ücret ve komisyon geliri<input id="bist-net_fees" inputmode="numeric"></label><label>Önceki yıl net ücret ve komisyon geliri<input id="bist-prior_net_fees" inputmode="numeric"></label></div>
+</div>
 <div class="grid2"><label>Ana ortaklık net kârı<input id="bist-net" inputmode="numeric"></label><label>Önceki yıl ana ortaklık net kârı<input id="bist-prior_net" inputmode="numeric"></label></div>
 <label>Raporlama notu<input id="bist-note" maxlength="300"></label>
 <label class="row"><span>Raporu, çeyrek sütunlarını ve sunum ölçeğini kontrol ettim.</span><input id="bist-reviewed" type="checkbox" required></label>
@@ -380,6 +386,11 @@
 </details>
 <details id="supplier-inbox" hidden><summary>Otomatik sağlayıcı aktarımları</summary>
 <ul id="supplier-batches" class="plain"></ul></details>
+<div id="benzinga-panel" class="panel" hidden>
+<h3>Benzinga aktarımı</h3>
+<p id="benzinga-status" class="small" role="status"></p>
+<button id="benzinga-refresh" class="secondary" type="button">Görüşleri yenile</button>
+</div>
 <form id="rating-form" class="form" hidden>
 <div class="grid2"><label>İzinli sağlayıcı<select id="rating-license" required></select></label>
 <label>Sembol<select id="rating-symbol" required></select></label></div>
