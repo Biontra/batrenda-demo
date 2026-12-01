@@ -509,12 +509,13 @@ async function loadMarketReports() {
   marketLoading = true
   renderScreener()
   renderBulletin()
-  const reports = await Promise.allSettled(stockList.map(stock => api('financials?symbol=' + stock.symbol)))
-  marketReports = reports.map((result,index) => ({
-    stock:stockList[index],
-    document:result.status === 'fulfilled' ? result.value.document : null,
-    failed:result.status === 'rejected'
-  }))
+  try {
+    const {documents} = await api('market-financials')
+    marketReports = stockList.map(stock => ({stock,document:documents[stock.symbol] ?? null,failed:false}))
+  } catch {
+    const previous = new Map(marketReports?.map(row => [row.stock.symbol,row.document]))
+    marketReports = stockList.map(stock => ({stock,document:previous.get(stock.symbol) ?? null,failed:true}))
+  }
   marketLoading = false
   renderScreener()
   renderBulletin()

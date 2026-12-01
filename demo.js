@@ -91,12 +91,17 @@
     }
     if (path === 'ratings') return {items:[]}
     if (path === 'notices' || path === 'notices/read') return {items:[],unread:0}
-    if (path.startsWith('financials?')) {
+    if (path === 'market-financials' || path.startsWith('financials?')) {
       financials ||= fetch('./financial-data.json').then(response => {
         if (!response.ok) throw new Error('Demo finansal verilerine erişilemedi.')
         return response.json()
       }).catch(error => { financials = null; throw error })
       const data = await financials
+      if (path === 'market-financials') return {documents:Object.fromEntries(Object.entries(data).map(([symbol,report]) => {
+        if (!report) return [symbol,null]
+        const {period_end,currency,items,focus} = report
+        return [symbol,{period_end,currency,items,focus}]
+      }))}
       const symbol = new URLSearchParams(path.split('?')[1]).get('symbol')
       return {document:symbols.has(symbol) ? data[symbol] ?? null : null}
     }
