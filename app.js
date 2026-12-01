@@ -566,6 +566,33 @@ function quarterSummary(item,currency) {
     ${distinctSources ? source(item.previous,'Önceki tutarın kaynağı') : ''}</div>
   </article>`
 }
+const takeawayPercent = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1})
+const takeawayList = new Intl.ListFormat('tr-TR',{type:'conjunction'})
+function quarterTakeaway(items) {
+  const comparable = items.filter(item => Number.isFinite(item.previous?.value))
+  if (comparable.length < 2) return ''
+  const groups = new Map()
+  for (const item of comparable) {
+    const change = quarterChange(item)
+    const percent = Number.isFinite(item.change_percent) ? takeawayPercent.format(Math.abs(item.change_percent)) : '0'
+    const scaled = percent !== '0' && change.label.endsWith('yıllık değişim')
+    const loss = change.label === 'Zarar azaldı' || change.label === 'Zarar arttı'
+    const transition = change.label.endsWith('geçti')
+    const action = loss ? change.label.slice(6) : transition ? change.label.toLocaleLowerCase('tr') :
+      {up:'arttı',down:'azaldı',flat:'değişmedi'}[change.tone]
+    const subject = item.label.toLocaleLowerCase('tr')
+    const label = (loss ? subject.replace(/kâr$/,'zarar').replace(/kârı$/,'zararı') : subject) +
+      (scaled ? ' %' + percent : '')
+    if (!groups.has(action)) groups.set(action,[])
+    groups.get(action).push(label)
+  }
+  const statements = [...groups].map(([action,labels],index) => {
+    const sentence = takeawayList.format(labels) + ' ' + action + '.'
+    return index ? sentence[0].toLocaleUpperCase('tr') + sentence.slice(1) :
+      'Geçen yılın aynı çeyreğine göre ' + sentence
+  })
+  return statements.join(' ')
+}
 function showFinancial(data) {
   byId('financial-snapshot').hidden = !data?.items?.length
   const focus = focusMetric(data)
@@ -582,6 +609,9 @@ function showFinancial(data) {
   const end = date.format(new Date(data.period_end + 'T12:00:00Z'))
   const origin = data.origin || 'SEC XBRL'
   byId('financial-period').textContent = end + ' ile biten çeyrek · ' + origin + ' · ' + data.currency
+  const takeaway = byId('financial-takeaway')
+  takeaway.textContent = quarterTakeaway(data.items)
+  takeaway.hidden = !takeaway.textContent
   byId('financial-note').textContent = data.note || ''
   byId('financial-items').innerHTML = data.items.map(item => quarterSummary(item,data.currency)).join('')
 }
