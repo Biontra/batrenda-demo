@@ -6,23 +6,24 @@
 <title>Batrenda — Hisse araştırma demosu</title>
 <meta property="og:title" content="Batrenda — Hisse araştırma demosu">
 <meta name="description" content="BIST ve ABD hisselerini, şirket raporlarını ve örnek analist görüşlerini incele.">
-<meta name="theme-color" content="#122f2a">
-<link rel="stylesheet" href="./app.css?v=0f400f931b">
+<meta name="theme-color" content="#122321">
+<link rel="stylesheet" href="./app.css?v=2086feca93">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
-<header><div class="wrap bar">
+<header class="app-shell"><div class="bar">
 <a class="brand" href="#arastirma" data-view="arastirma">Batrenda<strong>.</strong></a>
 <nav class="nav" aria-label="Ana menü" hidden>
-<button data-view="arastirma" aria-current="page">Araştırma</button>
-<button data-view="tarama">Tarama</button>
-<button data-view="analiz">Analistler</button>
-<button data-view="takip" aria-label="Takip">Takip <span id="notice-badge" class="pill" hidden aria-hidden="true"></span></button>
-<button data-view="portfoy">Portföy</button>
+<button data-view="arastirma" aria-current="page"><span class="nav-icon icon-feed" aria-hidden="true"></span>Akış</button>
+<button id="chart-nav" data-stock="NVDA"><span class="nav-icon icon-chart" aria-hidden="true"></span>Grafik</button>
+<button data-view="tarama"><span class="nav-icon icon-scan" aria-hidden="true"></span>Tarama</button>
+<button data-view="analiz"><span class="nav-icon icon-analyst" aria-hidden="true"></span>Analistler</button>
+<button data-view="takip" aria-label="Takip"><span class="nav-icon icon-watch" aria-hidden="true"></span>Takip<span id="notice-badge" class="pill" hidden aria-hidden="true"></span></button>
+<button data-view="portfoy"><span class="nav-icon icon-wallet" aria-hidden="true"></span>Portföy</button>
 <details id="more-nav" class="more-nav">
-<summary>Diğer</summary>
+<summary><span class="nav-icon icon-more" aria-hidden="true"></span>Diğer</summary>
 <div class="more-nav-links">
 <button data-view="karsilastir">Karşılaştır</button>
 <button data-view="bulten">Çeyrek bülteni</button>
@@ -31,6 +32,11 @@
 </div>
 </details>
 </nav><span class="environment">Paylaşım demosu</span>
+<div class="app-toolbar" hidden>
+<div class="wrap">
+<button id="app-search" class="app-search" type="button" aria-label="Hisse ara"><span class="icon-search" aria-hidden="true"></span><span>Hisse ara</span><kbd>/</kbd></button>
+</div>
+</div>
 </div></header>
 <main id="entrance" class="wrap">
 <div class="hero"><p class="kicker">Batrenda beta</p><h1>Davetli giriş</h1>
@@ -44,9 +50,9 @@
 <main id="workspace" class="wrap" hidden>
 <section id="arastirma" class="view">
 <div class="discovery-heading">
-<h1>Şirket araştırması</h1>
-<label for="feed-query">Şirket veya başlık ara
-<input id="feed-query" type="search" placeholder="Sembol, şirket veya başlık" autocomplete="off" aria-controls="discovery-companies feed-list"></label>
+<h1>Piyasa akışı</h1>
+<label class="discovery-search"><span class="sr-only">Şirket veya başlık ara</span><span class="icon-search" aria-hidden="true"></span>
+<input id="feed-query" type="search" placeholder="Şirket, sembol veya haber ara" autocomplete="off" aria-controls="discovery-companies feed-list"></label>
 </div>
 <div class="discovery-workspace">
 <aside class="discovery-directory" aria-labelledby="discovery-directory-title">
@@ -98,13 +104,16 @@
 </section>
 <section id="analiz" class="view" hidden>
 <div class="hero"><h1>Analist görüşleri</h1></div>
-<div class="controls">
+<div class="controls research-controls">
 <label class="grow">Hisse<select id="research-symbol"></select></label>
 <label>Dönem<select id="research-days"><option value="30">Son 30 gün</option><option value="90" selected>Son 90 gün</option><option value="180">Son 180 gün</option></select></label>
-<button type="button" id="research-demo" class="secondary" aria-pressed="false">Örnek senaryoyu aç</button>
 </div>
-<p id="research-message" class="message" role="status"></p>
-<div class="layout"><div class="stack">
+<div class="layout research-layout"><div class="stack">
+<section id="research-info" class="panel">
+<h2 id="research-status-title">Analist görüşleri</h2>
+<p id="research-message" class="small" role="status"></p>
+<button type="button" id="research-demo" class="secondary" aria-pressed="false">Örnek ekranı aç</button>
+</section>
 <section id="research-overview" class="panel" hidden aria-labelledby="research-overview-label">
 <h2 id="research-overview-label">Hedeflerin dağılımı</h2>
 <p class="small">Her kurumun dönem içindeki son kartı sayılır. Para birimleri ayrı gösterilir.</p>
@@ -124,9 +133,9 @@
 <h2 id="research-history-label">Görüş geçmişi</h2><ul id="research-history" class="plain"></ul>
 </section>
 </div><aside id="research-evidence" class="aside">
-<div class="panel"><div class="row"><h2>Şirketin birincil kaynakları</h2>
-<a id="research-stock-link" class="secondary" href="#hisse/NVDA" data-stock="NVDA">Hisse dosyası</a></div>
-<ul id="research-source-list" class="plain"></ul></div>
+<div class="panel"><h2>Şirket açıklamaları</h2>
+<ul id="research-source-list" class="plain"></ul>
+<a id="research-stock-link" class="quiet-button" href="#hisse/NVDA" data-stock="NVDA">Hisse dosyasını aç <span aria-hidden="true">→</span></a></div>
 </aside></div>
 </section>
 <section id="karsilastir" class="view" hidden>
@@ -200,6 +209,26 @@
 <button id="stock-research" type="button">Analist görüşleri <span aria-hidden="true">↗</span></button>
 </div>
 <div id="stock-financial" class="stock-content">
+<div class="stock-desk">
+<div class="stock-main">
+<section id="financial-trend" hidden aria-labelledby="trend-title">
+<div class="chart-top">
+<div><h2 id="trend-title">Çeyrek grafiği</h2><p id="trend-note" class="small"></p></div>
+<div class="chart-controls">
+<label><span class="sr-only">Gösterge</span><select id="trend-metric"></select></label>
+<label><span class="sr-only">Gösterilen dönemler</span><select id="trend-range"></select></label>
+</div>
+</div>
+<div class="chart-frame">
+<p id="trend-reading" class="chart-reading"></p>
+<canvas id="trend-chart" aria-hidden="true"></canvas>
+</div>
+<details class="trend-data">
+<summary>Veri ve kaynaklar</summary>
+<table class="trend-table"><thead><tr><th scope="col">Dönem sonu</th><th scope="col" id="trend-value-label">Tutar</th><th scope="col">Kaynak</th></tr></thead>
+<tbody id="trend-body"></tbody></table>
+</details>
+</section>
 <div id="financial-empty" hidden>
 <p id="financial-status" class="small" role="status"></p>
 <button id="financial-retry" class="secondary" type="button" hidden>Tekrar dene</button>
@@ -212,18 +241,16 @@
 <a id="financial-report" data-track-source target="_blank" rel="noopener noreferrer" hidden>Kaynak raporu aç ↗</a>
 <p id="financial-note" class="small"></p>
 </section>
-<details id="financial-trend" hidden>
-<summary>Çeyrek geçmişi</summary>
-<div class="trend-content">
-<label>Gösterge<select id="trend-metric"></select></label>
-<p id="trend-note" class="small"></p>
-<canvas id="trend-chart" aria-hidden="true"></canvas>
-<table class="trend-table"><thead><tr><th scope="col">Dönem sonu</th><th scope="col" id="trend-value-label">Tutar</th><th scope="col">Kaynak</th></tr></thead>
-<tbody id="trend-body"></tbody></table>
-</div>
-</details>
 <div id="stock-position" class="stock-position" hidden>
 <p id="stock-holding" class="small"></p><button class="quiet-button" data-view="portfoy">Portföy</button>
+</div>
+</div>
+<aside class="stock-watchlist" aria-labelledby="stock-watchlist-title">
+<h2 id="stock-watchlist-title">Takip listem</h2>
+<label>Hisse değiştir<select id="stock-switch"></select></label>
+<ul id="stock-quick-list" class="plain"></ul>
+<a class="quiet-button" href="#takip" data-view="takip">Takip listesini aç <span aria-hidden="true">→</span></a>
+</aside>
 </div>
 </div>
 <section id="stock-disclosures" class="stock-content" hidden aria-labelledby="stock-feed-title">
@@ -434,6 +461,6 @@
 <script src="./research.js" defer></script>
 <script src="./companies.js" defer></script>
 <script src="./demo.js?v=0c5a0c2e38" defer></script>
-<script src="./app.js?v=9dc293195b" defer></script>
+<script src="./app.js?v=5c3674480e" defer></script>
 </body>
 </html>

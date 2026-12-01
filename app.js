@@ -48,6 +48,8 @@ let marketLoading = false
 let bulletinFilter = ''
 let directoryExpanded = false
 let trendPoints = []
+let trendCurrency = ''
+let trendSelection = null
 let session = null
 let sessionCheck = null
 let notices = null
@@ -138,7 +140,7 @@ function normalize(text) {
 function cardsHtml(cards,empty) {
   return cards.length ? cards.map(cardHtml).join('') : '<p class="empty">' + empty + '</p>'
 }
-function editorialItem(card, onStockPage = false) {
+function editorialItem(card, onStockPage = false, featured = false) {
   const dateLabel = date.format(new Date(card.date + 'T12:00:00Z'))
   const source = card.url ? `<a data-track-source href="${escape(card.url)}" target="_blank"
     rel="noopener noreferrer">${escape(card.source)} ↗</a>` : escape(card.source)
@@ -148,7 +150,7 @@ function editorialItem(card, onStockPage = false) {
   const title = !onStockPage && hasStock ? `<a class="card-title-link" href="#hisse/${stock}/${stockCard}"
     data-stock="${stock}" data-stock-card="${stockCard}">${escape(card.title)}</a>` : escape(card.title)
   const label = card.kind === 'rating' ? '<span>Analist görüşü</span>' : ''
-  return `<article class="editorial-item" data-card-id="${escape(card.id)}">
+  return `<article class="editorial-item${featured ? ' featured-item' : ''}" data-card-id="${escape(card.id)}">
     <div class="editorial-meta">${!onStockPage && hasStock ? `<strong>${stock}</strong>` : ''}
       <time datetime="${escape(card.date)}">${dateLabel}</time>${label}</div>
     <h3>${title}</h3><p>${escape(card.summary)}</p>
@@ -171,9 +173,12 @@ function renderFeed() {
     (!kind || card.kind === kind || (kind === 'filing' && ['server','local'].includes(card.kind))) &&
     (!query || normalize([card.symbol,stocks[card.symbol]?.name,card.title,card.summary].join(' ')).includes(query)))
   byId('feed-count').textContent = list.length + ' sonuç'
-  byId('feed-list').innerHTML = list.length ? list.slice(0,feedLimit).map(card => editorialItem(card)).join('') :
+  const highlight = !query && !market && !kind && !watched
+  byId('feed-list').innerHTML = list.length ? list.slice(0,feedLimit)
+    .map((card,index) => editorialItem(card,false,highlight && index === 0)).join('') :
     '<p class="list-empty">Bu filtrelere uyan içerik yok.</p>'
   byId('feed-more').hidden = list.length <= feedLimit
+  document.querySelector('.discovery-workspace').classList.toggle('is-searching',Boolean(query))
   renderDiscovery(query,market)
 }
 function renderDiscovery(query,market) {
@@ -221,7 +226,7 @@ function renderResearch() {
     stockLink.dataset.stock = symbol
     stockLink.href = '#hisse/' + symbol
     const sources = allCards().filter(card => card.symbol === symbol && card.url &&
-      (card.kind === 'filing' || card.kind === 'server')).slice(0,5)
+      (card.kind === 'filing' || card.kind === 'server')).slice(0,3)
     byId('research-source-list').innerHTML = sources.length ? sources.map(card =>
       `<li><strong>${escape(card.title)}</strong><p class="small">${escape(card.date)} ·
         <a data-track-source href="${escape(card.url)}" target="_blank" rel="noopener noreferrer">${escape(card.source)} ↗</a></p></li>`).join('') :
@@ -231,11 +236,17 @@ function renderResearch() {
   byId('research-symbol').disabled = exampleMode
   const demo = byId('research-demo')
   demo.setAttribute('aria-pressed',String(exampleMode))
-  demo.textContent = exampleMode ? 'Örnek senaryodan çık' : 'Örnek senaryoyu aç'
+  demo.textContent = exampleMode ? 'Örnekten çık' : 'Örnek ekranı aç'
+  const hasReport = report.rows.length > 0
+  byId('research-info').classList.toggle('research-status-compact',hasReport)
+  byId('research-status-title').textContent = exampleMode ? 'Örnek görünüm' :
+    hasReport ? '' : symbol + ' için görüş yok'
+  byId('research-status-title').hidden = hasReport && !exampleMode
+  demo.hidden = hasReport && !exampleMode
   byId('research-message').textContent = exampleMode ?
-    'Sentetik senaryo · Örnek kurumlar, görüşler ve fiyatlar. Gerçek bir hisseye ait değiller.' :
-    report.rows.length ? symbol + ' · ' + report.rows.length + ' kurum · ' + report.history.length + ' görüş kaydı' :
-    symbol + ' için bu dönemde gösterime açık analist görüşü yok.'
+    'Kurum adları, görüşler ve hedef fiyatlar kurgudur.' :
+    hasReport ? symbol + ' · ' + report.rows.length + ' kurum · ' + report.history.length + ' görüş kaydı' :
+    'Seçili dönemde gösterime açık kurum görüşü bulunmuyor.'
   byId('research-institutions').hidden = !report.rows.length
   byId('research-history-wrap').hidden = !report.history.length
   byId('research-overview').hidden = !report.ranges.length
@@ -392,6 +403,13 @@ function renderStock() {
   const followed = state.watch.includes(currentStock)
   byId('stock-market').textContent = stock.market + ' · ' + stock.symbol
   byId('stock-name').textContent = stock.name
+  byId('chart-nav').dataset.stock = currentStock
+  byId('stock-switch').value = currentStock
+  byId('stock-quick-list').innerHTML = state.watch.length ? state.watch.filter(symbol => stocks[symbol]).map(symbol => {
+    const entry = stocks[symbol]
+    return `<li><a href="#hisse/${symbol}" data-stock="${symbol}"${symbol === currentStock ? ' aria-current="page"' : ''}>
+      <strong>${symbol}</strong><span>${escape(entry.name)}</span></a></li>`
+  }).join('') : '<li class="small">Takip listesi boş.</li>'
   byId('stock-brief').href = './research/' + encodeURIComponent(stock.symbol) + '.txt'
   const cards = allCards().filter(card => card.symbol === currentStock)
   renderStockFeed(cards)
@@ -426,15 +444,19 @@ function showStockTab(disclosures) {
   byId('stock-disclosures').hidden = !disclosures
   for (const tab of stockTabs) tab.setAttribute('aria-pressed',String(
     (tab.dataset.stockSection === 'disclosures') === disclosures))
-  if (!disclosures && byId('financial-trend').open) drawTrend()
+  if (!disclosures) drawTrend()
 }
 for (const tab of stockTabs) tab.addEventListener('click',() => {
   const disclosures = tab.dataset.stockSection === 'disclosures'
   pendingStockCard = null
   showStockTab(disclosures)
-  history.replaceState(null,'','#hisse/' + currentStock + (disclosures ? '/aciklamalar' : ''))
+  const route = '#hisse/' + currentStock + (disclosures ? '/aciklamalar' : '')
+  if (location.hash !== route) history.pushState(null,'',route)
   window.scrollTo(0,0)
 })
+byId('stock-switch').innerHTML = stockList.map(stock =>
+  `<option value="${stock.symbol}">${stock.symbol} · ${escape(stock.name)}</option>`).join('')
+byId('stock-switch').addEventListener('change',event => selectView('hisse/' + event.currentTarget.value))
 const compactMoney = new Intl.NumberFormat('tr-TR',{notation:'compact',maximumFractionDigits:2})
 const pct = new Intl.NumberFormat('tr-TR',{maximumFractionDigits:1,signDisplay:'exceptZero'})
 function renderScreener() {
@@ -636,15 +658,23 @@ function showFinancialTrend(data) {
   const previous=selector.value
   const metrics=(data?.items || []).filter(item=>trendRows(history,item.key).length>1)
   const holder=byId('financial-trend')
+  const rangeSelector=byId('trend-range')
   holder.hidden=!metrics.length
   trendPoints=[]
   if (!metrics.length) return
   selector.innerHTML=metrics.map(item=>`<option value="${escape(item.key)}">${escape(item.label)}</option>`).join('')
   if (metrics.some(item=>item.key===previous)) selector.value=previous
-  trendPoints=trendRows(history,selector.value)
-  byId('trend-note').textContent=data.currency==='TL' ?
-    'Aynı raporda sunulan çeyrekler.' :
-    'SEC’te bulunan son ' + trendPoints.length + ' çeyrek dönemi. Ara dönemler eksik olabilir.'
+  const points=trendRows(history,selector.value)
+  const rangeValue=rangeSelector.value
+  const ranges=[2,4].filter(count=>count<points.length)
+  rangeSelector.innerHTML='<option value="">Tümü</option>' +
+    ranges.map(count=>`<option value="${count}">Son ${count}</option>`).join('')
+  rangeSelector.value=ranges.includes(Number(rangeValue)) ? rangeValue : ''
+  rangeSelector.closest('label').hidden=!ranges.length
+  trendPoints=rangeSelector.value ? points.slice(-Number(rangeSelector.value)) : points
+  trendCurrency=data.currency
+  trendSelection=null
+  byId('trend-note').textContent=(data.origin || 'SEC XBRL') + ' · ' + trendPoints.length + ' çeyrek · ' + data.currency
   byId('trend-value-label').textContent='Tutar ('+data.currency+')'
   const formatter=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2})
   byId('trend-body').innerHTML=[...trendPoints].reverse().map(point=>`<tr>
@@ -654,43 +684,96 @@ function showFinancialTrend(data) {
   </tr>`).join('')
   drawTrend()
 }
+function trendXAxis(width) {
+  const left=12
+  const right=width-53
+  const time=point=>Date.parse(point.end)
+  const start=time(trendPoints[0])
+  const elapsed=time(trendPoints.at(-1))-start || 1
+  return point=>left+(time(point)-start)/elapsed*(right-left)
+}
 function drawTrend() {
   const chart=byId('trend-chart')
   const width=chart.clientWidth
   if (!width || trendPoints.length<2) return
-  const height=176
+  const height=chart.clientHeight
   const ratio=window.devicePixelRatio || 1
   chart.width=Math.round(width*ratio)
   chart.height=Math.round(height*ratio)
   const context=chart.getContext('2d')
   context.scale(ratio,ratio)
   const values=trendPoints.map(point=>point.value)
-  const minimum=Math.min(0,...values)
-  const maximum=Math.max(0,...values)
-  const range=maximum-minimum || 1
-  const line=value=>14+(maximum-value)/range*126
-  const baseline=line(0)
-  context.strokeStyle='#b9c8c1'
-  context.beginPath()
-  context.moveTo(2,baseline)
-  context.lineTo(width-2,baseline)
-  context.stroke()
-  const slot=width/trendPoints.length
-  const barWidth=Math.min(54,slot*.53)
-  const shortDate=new Intl.DateTimeFormat('tr-TR',{month:'2-digit',year:'2-digit',timeZone:'Europe/Istanbul'})
-  context.font='12px system-ui, sans-serif'
-  context.textAlign='center'
+  const minimum=Math.min(...values)
+  const maximum=Math.max(...values)
+  const padding=(maximum-minimum || Math.abs(maximum) || 1)*.15
+  const low=minimum-padding
+  const scale=maximum-minimum+padding*2
+  const x=trendXAxis(width)
+  const y=value=>12+(1-(value-low)/scale)*(height-44)
+  const segment=(x1,y1,x2,y2)=>{
+    context.beginPath()
+    context.moveTo(x1,y1)
+    context.lineTo(x2,y2)
+    context.stroke()
+  }
+  context.font='11px system-ui, sans-serif'
+  context.strokeStyle='#dce7e2'
+  context.fillStyle='#55695f'
+  context.textAlign='left'
+  for (let index=0;index<4;index++) {
+    const value=low+scale*index/3
+    segment(12,y(value),width-48,y(value))
+    context.fillText(compactMoney.format(value),width-44,y(value)+4,42)
+  }
+  context.strokeStyle='#167254'
+  context.lineWidth=2
+  for (let index=1;index<trendPoints.length;index++) {
+    const previous=trendPoints[index-1]
+    const point=trendPoints[index]
+    const gap=Date.parse(point.end)-Date.parse(previous.end)>125*86400000
+    context.setLineDash(gap ? [4,5] : [])
+    segment(x(previous),y(previous.value),x(point),y(point.value))
+  }
+  context.setLineDash([])
+  const shortDate=new Intl.DateTimeFormat('tr-TR',{month:'short',year:'2-digit',timeZone:'Europe/Istanbul'})
   trendPoints.forEach((point,index)=>{
-    const x=(index+.5)*slot
-    const level=line(point.value)
-    context.fillStyle=point.value<0?'#a95840':'#17735a'
-    context.fillRect(x-barWidth/2,Math.min(level,baseline),barWidth,Math.max(1,Math.abs(level-baseline)))
-    context.fillStyle='#516964'
-    context.fillText(shortDate.format(new Date(point.end+'T12:00:00Z')),x,162,slot-2)
+    context.fillStyle='#167254'
+    context.beginPath()
+    context.arc(x(point),y(point.value),index===trendSelection ? 5 : 3.5,0,Math.PI*2)
+    context.fill()
+    if (width>=450 || index===0 || index===trendPoints.length-1) {
+      context.fillStyle='#55695f'
+      context.textAlign=index===0 ? 'left' : index===trendPoints.length-1 ? 'right' : 'center'
+      context.fillText(shortDate.format(new Date(point.end+'T12:00:00Z')),x(point),height-9)
+    }
   })
+  if (trendSelection!==null) {
+    const point=trendPoints[trendSelection]
+    context.strokeStyle='#849c92'
+    context.lineWidth=1
+    context.setLineDash([3,4])
+    segment(x(point),12,x(point),height-30)
+  }
+  const reading=trendPoints[trendSelection ?? trendPoints.length-1]
+  byId('trend-reading').textContent=date.format(new Date(reading.end+'T12:00:00Z')) +
+    ' · ' + unit.format(reading.value) + ' ' + trendCurrency
 }
-byId('trend-metric').addEventListener('change',()=>showFinancialTrend(financialCache.get(currentStock)))
-byId('financial-trend').addEventListener('toggle',event => { if (event.currentTarget.open) drawTrend() })
+for (const id of ['trend-metric','trend-range']) byId(id).addEventListener('change',()=>showFinancialTrend(financialCache.get(currentStock)))
+byId('trend-chart').addEventListener('pointermove',event=>{
+  if (trendPoints.length<2) return
+  const chart=event.currentTarget
+  const x=trendXAxis(chart.clientWidth)
+  const cursor=event.clientX-chart.getBoundingClientRect().left
+  const nearest=trendPoints.reduce((best,point,index)=>Math.abs(x(point)-cursor) <
+    Math.abs(x(trendPoints[best])-cursor) ? index : best,0)
+  if (nearest===trendSelection) return
+  trendSelection=nearest
+  drawTrend()
+})
+byId('trend-chart').addEventListener('pointerleave',()=>{
+  trendSelection=null
+  drawTrend()
+})
 new ResizeObserver(drawTrend).observe(byId('financial-trend'))
 function financialItems(data) {
   return data.items.map(item => {
@@ -904,7 +987,7 @@ function focusStockCard() {
   heading.focus({preventScroll:true})
   card.scrollIntoView({block:'start'})
 }
-function selectView(route) {
+function selectView(route, replace = false) {
   const [target, symbol, card, reportDate] = route.split('/')
   const view = target === 'editor' && session?.role !== 'editor' ? 'arastirma' : target
   const explicitPair = view === 'karsilastir' && Object.hasOwn(stocks,symbol) && Object.hasOwn(stocks,card)
@@ -913,19 +996,24 @@ function selectView(route) {
   const nextStock = view === 'hisse' ? symbol : null
   if (currentStock !== nextStock) {
     clearStockFilters()
-    byId('financial-trend').open = false
+    byId('trend-range').value = ''
+    byId('trend-metric').value = ''
   } else if (card) clearStockFilters()
   currentStock = nextStock
   pendingStockCard = currentStock && /^(?:server|analyst)-[0-9]+$/.test(card || '') ? card : null
   if (currentStock) showStockTab(Boolean(pendingStockCard || card === 'aciklamalar'))
+  document.body.dataset.appPage = view
   document.querySelectorAll('.view').forEach(section => { section.hidden = section.id !== view })
   document.querySelectorAll('.nav button').forEach(button => {
-    if (button.dataset.view === (view === 'hisse' ? 'arastirma' : view)) button.setAttribute('aria-current','page')
+    if (button.dataset.view === view || (view === 'hisse' && button.id === 'chart-nav')) button.setAttribute('aria-current','page')
     else button.removeAttribute('aria-current')
   })
   byId('more-nav').toggleAttribute('data-active',Boolean(byId('more-nav').querySelector('[aria-current="page"]')))
   byId('more-nav').open = false
-  if (location.hash !== '#' + route) history.replaceState(null,'','#' + route)
+  if (location.hash !== '#' + route) {
+    if (replace || view !== target) history.replaceState(null,'','#' + route)
+    else history.pushState(null,'','#' + route)
+  }
   renderStock()
   if (view === 'analiz') {
     exampleMode = symbol === 'ornek'
@@ -1069,6 +1157,18 @@ function resetFeed() {
 }
 byId('feed-query').addEventListener('input',resetFeed)
 for (const id of ['feed-market','feed-kind','feed-watched']) byId(id).addEventListener('change',resetFeed)
+function focusCompanySearch() {
+  if (byId('arastirma').hidden) selectView('arastirma')
+  byId('feed-query').focus()
+  byId('feed-query').select()
+}
+byId('app-search').addEventListener('click',focusCompanySearch)
+document.addEventListener('keydown',event => {
+  if (event.key !== '/' || event.ctrlKey || event.altKey || event.metaKey || byId('workspace').hidden ||
+      event.target.closest('input,textarea,select,[contenteditable]')) return
+  event.preventDefault()
+  focusCompanySearch()
+})
 byId('watch-form').addEventListener('submit',event => {
   event.preventDefault()
   changeWatch(byId('watch-symbol').value,false)
@@ -1663,7 +1763,9 @@ async function initialize() {
   }
   byId('entrance').hidden = true
   byId('workspace').hidden = false
+  document.body.classList.add('app-ready')
   document.querySelector('.nav').hidden = false
+  document.querySelector('.app-toolbar').hidden = false
   document.querySelector('.nav [data-view="editor"]').hidden = session.role !== 'editor'
   byId('signout').hidden = !session.invite_mode
   byId('pair-panel').hidden = !session.invite_mode
@@ -1675,7 +1777,7 @@ async function initialize() {
   byId('legacy-editor').hidden = session.invite_mode
   byId('legacy-publications').hidden = session.invite_mode
   if (session.invite_mode) state = {...state,articles:[]}
-  selectView(location.hash.slice(1) || 'arastirma')
+  selectView(location.hash.slice(1) || 'arastirma',true)
   await Promise.all([api('profile').then(applyProfile),loadLinked({editor:session.role === 'editor'})])
   await refreshNotices()
 }
